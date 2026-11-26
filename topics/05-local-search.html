@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Local Search – Topic 5 | CSE 315 Artificial Intelligence</title>
+<meta name="description" content="Local search versus tree search, hill climbing and the shape of the landscape (local maxima, plateaus, shoulders, ridges), random restarts and sideways moves, simulated annealing, local beam search, and genetic algorithms with encoding, fitness, selection, crossover and mutation. Interactive slides, diagrams, simulators and a quiz for topic 5 of the CSE 315 Artificial Intelligence course.">
+<meta name="keywords" content="local search, hill climbing, steepest ascent, local maximum, plateau, shoulder, ridge, random restart, simulated annealing, temperature schedule, local beam search, genetic algorithm, fitness function, selection, roulette wheel, crossover, single point crossover, two point crossover, uniform crossover, mutation, 8 queens, CSE 315">
+<meta name="author" content="Artificial Intelligence Notes">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#A2243F" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#140B0F" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://ayan-1829.github.io/CSE-315-Artificial-Intelligence/topics/05-local-search.html">
+<link rel="icon" type="image/svg+xml" href="../img/logo-mark.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="../img/favicon-16.png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Artificial Intelligence (CSE 315)">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Local Search – Topic 5 | CSE 315 Artificial Intelligence">
+<meta property="og:description" content="Local search versus tree search, hill climbing and the shape of the landscape (local maxima, plateaus, shoulders, ridges), random restarts and sideways moves, simulated annealing, local beam search, and genetic algorithms with encoding, fitness, selection, crossover and mutation. Interactive slides, diagrams, simulators and a quiz for topic 5 of the CSE 315 Artificial Intelligence course.">
+<meta property="og:url" content="https://ayan-1829.github.io/CSE-315-Artificial-Intelligence/topics/05-local-search.html">
+<meta property="og:image" content="https://ayan-1829.github.io/CSE-315-Artificial-Intelligence/img/og/05-local-search.png?v=2">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Local Search – Topic 5 | CSE 315 Artificial Intelligence">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Local Search – Topic 5 | CSE 315 Artificial Intelligence">
+<meta name="twitter:description" content="Local search versus tree search, hill climbing and the shape of the landscape (local maxima, plateaus, shoulders, ridges), random restarts and sideways moves, simulated annealing, local beam search, and genetic algorithms with encoding, fitness, selection, crossover and mutation. Interactive slides, diagrams, simulators and a quiz for topic 5 of the CSE 315 Artificial Intelligence course.">
+<meta name="twitter:image" content="https://ayan-1829.github.io/CSE-315-Artificial-Intelligence/img/og/05-local-search.png?v=2">
+<meta name="twitter:image:alt" content="Local Search – Topic 5 | CSE 315 Artificial Intelligence">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Local Search", "description": "Local search versus tree search, hill climbing and the shape of the landscape (local maxima, plateaus, shoulders, ridges), random restarts and sideways moves, simulated annealing, local beam search, and genetic algorithms with encoding, fitness, selection, crossover and mutation.", "position": 5, "educationalLevel": "Undergraduate", "learningResourceType": "Lecture slides", "inLanguage": "en", "isAccessibleForFree": true, "teaches": ["Local search improves a single state with local changes; it needs constant memory and suits optimization problems where only the final state matters.", "Hill climbing moves to the best neighbour until none is better; it gets stuck on local maxima, plateaus, shoulders and ridges.", "Sideways moves and random restarts fix many failures (8-queens: 14% → 94% with sideways moves).", "Simulated annealing accepts worse moves with probability eΔE/T and slowly lowers T; slow enough cooling finds the optimum.", "Local beam search keeps the k best states; stochastic beam search leads to genetic algorithms.", "A GA evolves a population: encode solutions, measure fitness, select, cross over and mutate."], "keywords": "local search, hill climbing, steepest ascent, local maximum, plateau, shoulder, ridge, random restart, simulated annealing, temperature schedule, local beam search, genetic algorithm, fitness function, selection, roulette wheel, crossover, single point crossover, two point crossover, uniform crossover, mutation, 8 queens, CSE 315", "url": "https://ayan-1829.github.io/CSE-315-Artificial-Intelligence/topics/05-local-search.html", "image": "https://ayan-1829.github.io/CSE-315-Artificial-Intelligence/img/og/05-local-search.png", "isPartOf": {"@type": "Course", "name": "Artificial Intelligence", "courseCode": "CSE 315", "url": "https://ayan-1829.github.io/CSE-315-Artificial-Intelligence/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Artificial Intelligence", "item": "https://ayan-1829.github.io/CSE-315-Artificial-Intelligence/"}, {"@type": "ListItem", "position": 2, "name": "Topic 5: Local Search", "item": "https://ayan-1829.github.io/CSE-315-Artificial-Intelligence/topics/05-local-search.html"}]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="deck-page">
+<div class="sr-only" id="live" aria-live="polite"></div>
+<header class="deck-bar">
+  <a class="home-link" href="../index.html" aria-label="Home: all topics"><img src="../img/logo-mark.svg" alt="" width="26" height="26"><span>Home</span></a>
+  <div class="deck-title"><span class="badge">5</span><span>Local Search</span></div>
+  <div class="deck-actions">
+    <button type="button" class="btn sm" id="btn-menu" aria-expanded="false" aria-controls="slide-menu" aria-label="Slides"><svg class="btn-ic" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><rect x="3" y="4.5" width="18" height="3" rx="1"></rect><rect x="3" y="10.5" width="18" height="3" rx="1"></rect><rect x="3" y="16.5" width="18" height="3" rx="1"></rect></svg><span>Slides</span></button>
+    <button type="button" class="btn sm" id="btn-theme" aria-pressed="false" aria-label="Toggle dark mode"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"></path></svg><span>Dark mode</span></button>
+    <button type="button" class="btn sm" id="btn-fs" aria-pressed="false" aria-label="Full screen"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"></path></svg><span>Full screen</span></button>
+  </div>
+</header>
+<div class="deck-progress"><i id="progress-fill"></i></div>
+<main class="deck" id="deck">
+<section class="slide title-slide" data-title="Local Search" aria-label="Local Search" tabindex="-1"><div class="slide-inner">
+<span class="topic-art" data-art="5" aria-hidden="true"></span>
+<span class="badge big">5</span>
+<p class="kicker">Topic 5 · Midterm syllabus · Lecture 12 · AIMA 4.1</p>
+<h1>Local Search</h1>
+<p class="lead">Local search versus tree search, hill climbing and the shape of the landscape (local maxima, plateaus, shoulders, ridges), random restarts and sideways moves, simulated annealing, local beam search, and genetic algorithms with encoding, fitness, selection, crossover and mutation.</p>
+<div class="row"><a class="btn pri" href="#s=2">Start</a><a class="btn" href="../index.html">All topics</a></div>
+</div></section>
+<section class="slide " data-title="Why this matters" aria-label="Why this matters" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Before we start</p><h2>Why this matters</h2><div class="hook"><p class="q">A hiker lost in thick fog decides to always walk uphill, sure it will lead to the summit. Two hours later she proudly reaches the top — of a small hill, with the real peak hidden in the fog next door.</p><p><b>Local search</b> keeps only one state and keeps improving it. It is fast and needs almost no memory, but it can stop on a local peak; random restarts, simulated annealing and genetic algorithms are ways to get off the wrong hill.</p><p>This topic covers hill climbing, simulated annealing, local beam search and genetic algorithms.</p></div>
+</div></section>
+<section class="slide " data-title="Outline" aria-label="Outline" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Topic 5 · Lecture 12</p><h2>Outline</h2><p class="muted">Select a topic to jump to the slide that explains it.</p><ol class="outline-list"><li><a href="#s=4">Local search</a></li><li><a href="#s=5">Hill climbing</a></li><li><a href="#s=10">Simulated annealing</a></li><li><a href="#s=14">Genetic algorithms</a></li></ol>
+</div></section>
+<section class="slide " data-title="Local search" aria-label="Local search" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Local search</p><h2>Local search</h2><div class="vs"><div><h4>Tree search</h4><ul><li>keeps unexplored alternatives on the fringe</li><li>ensures completeness</li><li>returns a path</li></ul></div><div><h4>Local search</h4><ul><li>improve a <b>single option</b> until you can’t make it better (no fringe!)</li><li>new successor function: <b>local changes</b></li><li>returns a state, not a path</li></ul></div></div><ul><li>Generally much faster and more memory-efficient (constant memory), but <b>incomplete and suboptimal</b>.</li><li>Ideal for <b>optimization</b> problems where only the final state matters: 8-queens, scheduling, circuit layout, the travelling salesperson.<span class="bookref">AIMA 4.1</span></li></ul>
+</div></section>
+<section class="slide " data-title="Hill climbing" aria-label="Hill climbing" tabindex="-1"><div style="zoom:0.95;" class="slide-inner">
+<p class="kicker">Hill climbing</p><h2>Hill climbing</h2><ul><li>Simple, general idea<ul><li>start wherever</li><li>repeat: move to the best neighbouring state</li><li>if no neighbour is better than the current state, quit</li></ul></li><li>Hill climbing is a heuristic search algorithm from the family of local search methods: it looks for an optimal (or near-optimal) solution by <b>incrementally improving</b> a solution with local changes and evaluating their merit.</li><li>Its simplicity, intuitive logic and adaptability make it a go-to method — “like climbing Everest in thick fog with amnesia” (AIMA).</li><li>What’s bad about this approach? Complete? <b>No</b>. Optimal? <b>No</b>.</li></ul><pre class="code nonum pseudo small-code" data-hl="1">function HILL-CLIMBING(problem) returns a state that is a local maximum
+    current ← MAKE-NODE(problem.INITIAL-STATE)
+    loop do
+        neighbor ← a highest-valued successor of current
+        if neighbor.VALUE ≤ current.VALUE then return current.STATE
+        current ← neighbor</pre>
+</div></section>
+<section class="slide " data-title="Hill-climbing steps" aria-label="Hill-climbing steps" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Hill climbing</p><h2>Hill-climbing steps</h2><ol><li><b>Initial state</b>: start with an arbitrary or random solution.</li><li><b>Neighbouring states</b>: identify neighbours of the current solution by making small adjustments (mutations or tweaks).</li><li><b>Move to neighbour</b>: if one of the neighbouring states offers a better solution (according to the evaluation function), move to it.</li><li><b>Termination</b>: repeat until no neighbouring state is better than the current one. At this point we have reached a local maximum (or minimum).</li></ol>
+</div></section>
+<section class="slide " data-title="Key regions in the state-space landscape" aria-label="Key regions in the state-space landscape" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Hill climbing</p><h2>Key regions in the state-space landscape</h2><div class="scrollx"><table class="doc"><thead><tr><th>Region</th><th>Meaning</th></tr></thead><tbody><tr><td>Local maximum</td><td>better than its neighbours but not the best overall; the algorithm stops here even though a higher peak exists</td></tr><tr><td>Global maximum</td><td>the best state; the objective function achieves its highest value</td></tr><tr><td>Plateau / flat local maximum</td><td>a flat region where neighbours have the same value, so there is no uphill direction</td></tr><tr><td>Shoulder</td><td>a plateau with an uphill edge: continuing sideways eventually leads upward</td></tr><tr><td>Ridge</td><td>a sequence of local maxima that is hard to climb with single steps; can look like a peak and stop the search early</td></tr><tr><td>Current state</td><td>where the algorithm is now in the landscape</td></tr></tbody></table></div>
+</div></section>
+<section class="slide " data-title="Hill-climbing quiz" aria-label="Hill-climbing quiz" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Interactive</p><h2>Hill-climbing quiz</h2><p>Starting from different places, where do you end up? Click a bar to choose the start (try states near 5, 30 and 62).</p>
+</div></section>
+<section class="slide " data-title="Hill-climbing quiz (cont.)" aria-label="Hill-climbing quiz (cont.)" tabindex="-1"><div style="zoom:0.91;" class="slide-inner">
+<p class="kicker">Interactive</p><h2>Hill-climbing quiz (cont.)</h2><div data-demo="hill-climb" data-method="hc" data-start="5"></div>
+</div></section>
+<section class="slide " data-title="Hill climbing on 8-queens" aria-label="Hill climbing on 8-queens" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Hill climbing</p><h2>Hill climbing on 8-queens</h2><ul><li>State: 8 queens, one per column. Neighbours: move one queen within its column (8 × 7 = 56 successors).</li><li>h = number of pairs of queens attacking each other; minimize h (h = 0 is a solution).</li><li>From a random start, steepest-ascent hill climbing gets stuck <b>86%</b> of the time, solving only 14% of instances — but it is fast: 4 steps on average when it succeeds, 3 when it gets stuck.</li><li>Allowing up to 100 consecutive <b>sideways moves</b> raises the success rate to 94%.</li><li><b>Random-restart</b> hill climbing: if each try succeeds with probability p, the expected number of restarts is 1/p. It is complete with probability approaching 1.<span class="bookref">AIMA 4.1.1</span></li></ul>
+</div></section>
+<section class="slide " data-title="Simulated annealing" aria-label="Simulated annealing" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Simulated annealing</p><h2>Simulated annealing</h2><div class="cols "><div><ul><li>Idea: escape local maxima by allowing <b>downhill</b> moves</li><li>… but make them rarer as time goes on.</li><li>Pick a <b>random</b> move. If it improves the state, accept it; otherwise accept it with probability e<sup>ΔE/T</sup>.</li><li>The <b>temperature</b> T falls according to a schedule: early on, bad moves are often accepted; at the end, almost never.</li><li>Named after annealing in metallurgy: cool metal slowly and it settles into a low-energy crystal.</li></ul></div><div><pre class="code nonum pseudo small-code" data-hl="1">function SIMULATED-ANNEALING(problem, schedule) returns a solution state
+    current ← MAKE-NODE(problem.INITIAL-STATE)
+    for t = 1 to ∞ do
+        T ← schedule(t)
+        if T = 0 then return current
+        next ← a randomly selected successor of current
+        ΔE ← next.VALUE − current.VALUE
+        if ΔE &gt; 0 then current ← next
+        else current ← next only with probability e^(ΔE/T)</pre></div></div>
+</div></section>
+<section class="slide " data-title="Simulated annealing: the guarantee" aria-label="Simulated annealing: the guarantee" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Simulated annealing</p><h2>Simulated annealing: the guarantee</h2><ul><li>Theoretical guarantee: stationary distribution p(x) ∝ e<sup>E(x)/kT</sup>.</li><li>If T is decreased slowly enough, it will converge to the optimal state!</li><li>Is this an interesting guarantee?<ul><li>Sounds like magic, but reality is reality:</li><li>the more downhill steps you need to escape a local optimum, the less likely you are to ever make them all in a row</li><li>people think hard about ridge operators which let you jump around the space in better ways</li></ul></li><li>Simulated annealing is widely used for large optimization problems: VLSI layout, airline scheduling.</li></ul>
+</div></section>
+<section class="slide " data-title="Compare the methods" aria-label="Compare the methods" tabindex="-1"><div style="zoom:0.91;" class="slide-inner">
+<p class="kicker">Interactive</p><h2>Compare the methods</h2><div data-demo="hill-climb" data-method="sa" data-start="5"></div>
+</div></section>
+<section class="slide " data-title="Local beam search" aria-label="Local beam search" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Simulated annealing</p><h2>Local beam search</h2><ul><li>Keep track of <b>k</b> states rather than just one.</li><li>Generate all the successors of all k states; if any is a goal, stop; otherwise keep the <b>k best</b> successors.</li><li>Not the same as k random restarts in parallel: useful information is passed among the k searches, which move toward the most promising areas.</li><li><b>Stochastic beam search</b> picks the k successors at random, weighted by their value — like natural selection, which leads to genetic algorithms.<span class="bookref">AIMA 4.1.3</span></li></ul>
+</div></section>
+<section class="slide " data-title="What are genetic algorithms (GAs)?" aria-label="What are genetic algorithms (GAs)?" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Genetic algorithms</p><h2>What are genetic algorithms (GAs)?</h2><ul><li>Genetic algorithms are search and optimization techniques based on <b>Darwin’s principle of natural selection</b>.</li><li>A variant of stochastic beam search in which successors are generated by <b>combining two parents</b> rather than modifying one state.</li><li>They keep a population of candidate solutions and let the fittest survive and reproduce.</li></ul>
+</div></section>
+<section class="slide " data-title="Working mechanism of GAs" aria-label="Working mechanism of GAs" tabindex="-1"><div style="zoom:0.98;" class="slide-inner">
+<p class="kicker">Genetic algorithms</p><h2>Working mechanism of GAs</h2><figure class="fig" data-fig="ga-cycle"><figcaption>Begin: initialize the population (T = 0); evaluate; if not optimal, select, cross over and mutate, then T = T + 1.</figcaption></figure>
+</div></section>
+<section class="slide " data-title="Working mechanism of GAs (cont.)" aria-label="Working mechanism of GAs (cont.)" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Genetic algorithms</p><h2>Working mechanism of GAs (cont.)</h2><pre class="code nonum pseudo small-code" data-hl="1">Simple_Genetic_Algorithm() {
+    Initialize the Population;
+    Calculate Fitness Function;
+    While (Fitness Value != Optimal Value) {
+        Selection;   // natural selection, survival of the fittest
+        Crossover;   // reproduction, propagate favourable characteristics
+        Mutation;    // mutation
+        Calculate Fitness Function;
+    }
+}</pre>
+</div></section>
+<section class="slide " data-title="Nature to computer mapping" aria-label="Nature to computer mapping" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Genetic algorithms</p><h2>Nature to computer mapping</h2><div class="scrollx"><table class="doc"><thead><tr><th>Nature</th><th>Computer</th></tr></thead><tbody><tr><td>Population</td><td>Set of solutions</td></tr><tr><td>Individual</td><td>Solution to a problem</td></tr><tr><td>Fitness</td><td>Quality of a solution</td></tr><tr><td>Chromosome</td><td>Encoding for a solution</td></tr><tr><td>Gene</td><td>Part of the encoding of a solution</td></tr><tr><td>Reproduction</td><td>Crossover</td></tr></tbody></table></div>
+</div></section>
+<section class="slide " data-title="Encoding" aria-label="Encoding" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Genetic algorithms</p><h2>Encoding</h2><ul><li>The process of representing a solution as a string that conveys the necessary information.</li><li>Just as each gene in a chromosome controls a characteristic of the individual, each bit (or symbol) in the string represents a characteristic of the solution.</li><li>Kinds of encoding<ul><li><b>Binary</b>: 1011001… (knapsack: is item i taken?)</li><li><b>Permutation</b>: 1 5 3 2 6 4 7 9 8 (travelling salesperson: the order of cities)</li><li><b>Value</b>: real numbers or symbols (weights of a neural network)</li><li><b>Tree</b>: programs or expressions (genetic programming)</li></ul></li></ul>
+</div></section>
+<section class="slide " data-title="Fitness function" aria-label="Fitness function" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Genetic algorithms</p><h2>Fitness function</h2><ul><li>A fitness function quantifies the optimality of a solution (chromosome) so that it can be ranked against all the other solutions.</li><li>A fitness value is assigned to each solution depending on how close it is to solving the problem.</li><li>The ideal fitness function correlates closely with the goal and is quick to compute.</li><li>Example: in the TSP, f(x) is the sum of distances between the cities in the tour. The smaller the value, the fitter the solution.</li><li>8-queens: fitness = number of <b>non-attacking</b> pairs of queens (28 for a solution).</li></ul>
+</div></section>
+<section class="slide " data-title="Selection" aria-label="Selection" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Genetic algorithms</p><h2>Selection</h2><div class="cols "><div><ul><li>Decides which individuals in the population create offspring for the next generation.</li><li>Purpose: emphasize fitter individuals in the hope that their offspring are fitter still.</li><li>“Selects the best, discards the rest”: identify the good solutions, make multiple copies of them, and eliminate bad ones, while keeping the population size constant.</li><li>Common methods: <b>fitness-proportional (roulette wheel)</b>, tournament, rank selection.</li></ul></div><div><div class="scrollx"><table class="doc"><thead><tr><th>Individual (8-queens)</th><th>Fitness</th><th>Selection probability</th></tr></thead><tbody><tr><td>24748552</td><td>24</td><td>24/78 = 31%</td></tr><tr><td>32752411</td><td>23</td><td>23/78 = 29%</td></tr><tr><td>24415124</td><td>20</td><td>20/78 = 26%</td></tr><tr><td>32543213</td><td>11</td><td>11/78 = 14%</td></tr></tbody></table></div><p class="small">AIMA figure 4.6: roulette-wheel selection gives each individual a share of the wheel in proportion to its fitness.</p></div></div>
+</div></section>
+<section class="slide " data-title="Crossover" aria-label="Crossover" tabindex="-1"><div style="zoom:0.91;" class="slide-inner">
+<p class="kicker">Genetic algorithms</p><h2>Crossover</h2><ul><li>The process in which two chromosomes combine their genetic material to produce a new offspring with characteristics of both.</li><li>Two strings are picked from the mating pool at random to cross over.</li><li>The method depends on the encoding (e.g. special crossover for TSP permutations so that each city appears once).</li></ul><div class="scrollx"><table class="doc"><thead><tr><th></th><th>Single-point crossover</th><th></th></tr></thead><tbody><tr><td>Chromosome 1</td><td>11011 | 00100110110</td><td></td></tr><tr><td>Chromosome 2</td><td>11011 | 11000011110</td><td></td></tr><tr><td>Offspring 1</td><td>11011 | 11000011110</td><td></td></tr><tr><td>Offspring 2</td><td>11011 | 00100110110</td><td></td></tr></tbody></table></div><div class="scrollx"><table class="doc"><thead><tr><th></th><th>Two-point crossover</th></tr></thead><tbody><tr><td>Chromosome 1</td><td>11011 | 00100 | 110110</td></tr><tr><td>Chromosome 2</td><td>10101 | 11000 | 011110</td></tr><tr><td>Offspring 1</td><td>10101 | 00100 | 011110</td></tr><tr><td>Offspring 2</td><td>11011 | 11000 | 110110</td></tr></tbody></table></div>
+</div></section>
+<section class="slide " data-title="Crossover and mutation, interactive" aria-label="Crossover and mutation, interactive" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Genetic algorithms</p><h2>Crossover and mutation, interactive</h2><ul><li><b>Uniform crossover</b>: each gene is selected at random from one of the corresponding genes of the parents.</li><li><b>Mutation</b> maintains genetic diversity from one generation to the next; the mutation probability decides how often parts of a chromosome change.</li><li>Mutation kinds: <b>flipping</b> random bits (11011 00100 110110 → 11010 00100 100110), <b>interchanging</b> two positions, <b>reversing</b> a segment.</li></ul><div data-demo="crossover"></div>
+</div></section>
+<section class="slide " data-title="Genetic algorithms: summary" aria-label="Genetic algorithms: summary" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Genetic algorithms</p><h2>Genetic algorithms: summary</h2><ul><li>Genetic algorithms use a natural-selection metaphor.</li><li>Keep the best N hypotheses at each step (selection) based on a fitness function.</li><li>Also have pairwise crossover operators, with optional mutation to give variety.</li><li>Possibly the most misunderstood, misapplied (and even maligned) technique around: crossover helps only when the encoding puts related genes together.</li></ul>
+</div></section>
+<section class="slide " data-title="Example: N-queens" aria-label="Example: N-queens" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Genetic algorithms</p><h2>Example: N-queens</h2><ul><li>Why does crossover make sense here? Each half of the string places the queens in some columns; a good left half and a good right half can combine into a good board.</li><li>When wouldn’t it make sense? If neighbouring genes are unrelated, crossover just mixes noise.</li><li>What would mutation be? Move one queen to a random row in its column.</li><li>What would a good fitness function be? The number of non-attacking pairs (28 for a solution).</li></ul>
+</div></section>
+<section class="slide " data-title="Example: N-queens (cont.)" aria-label="Example: N-queens (cont.)" tabindex="-1"><div style="zoom:0.97;" class="slide-inner">
+<p class="kicker">Genetic algorithms</p><h2>Example: N-queens (cont.)</h2><div data-demo="ga-queens"></div>
+</div></section>
+<section class="slide " data-title="Worked example 1" aria-label="Worked example 1" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Worked example 1 of 3</p><h2>Worked example 1</h2><div class="ex"><div class="qq">In the landscape demo, start hill climbing at state 5, 30 and 62. Where does each run stop, and why?</div><details class="reveal"><summary>Show the solution</summary><div class="ans"><p>From 5 it climbs to the <b>local maximum</b> near 12 and stops: both neighbours are lower. From 30 it is on the <b>shoulder</b>: with no sideways moves it stops at once; with sideways moves allowed it walks across the flat part and climbs to the <b>global maximum</b> at 50. From 62 it is on a <b>flat local maximum</b>: sideways moves only walk back and forth on the plateau.</p></div></details></div>
+</div></section>
+<section class="slide " data-title="Worked example 2" aria-label="Worked example 2" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Worked example 2 of 3</p><h2>Worked example 2</h2><div class="ex"><div class="qq">Four 8-queens individuals have fitness 24, 23, 20 and 11. What are their roulette-wheel selection probabilities?</div><details class="reveal"><summary>Show the solution</summary><div class="ans"><p>The total is 78. The probabilities are 24/78 ≈ 31%, 23/78 ≈ 29%, 20/78 ≈ 26% and 11/78 ≈ 14%. The weakest individual still has a 14% chance of being chosen, which keeps diversity.</p></div></details></div>
+</div></section>
+<section class="slide " data-title="Worked example 3" aria-label="Worked example 3" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Worked example 3 of 3</p><h2>Worked example 3</h2><div class="ex"><div class="qq">Simulated annealing at temperature T = 10 considers a move that lowers the value by 5. What is the probability of accepting it? And at T = 1?</div><details class="reveal"><summary>Show the solution</summary><div class="ans"><p>P = e<sup>ΔE/T</sup> = e<sup>−5/10</sup> ≈ <b>0.61</b>. At T = 1: e<sup>−5</sup> ≈ <b>0.007</b>. As the temperature falls, bad moves become rare.</p></div></details></div>
+</div></section>
+<section class="slide " data-title="Practice (1 of 2)" aria-label="Practice (1 of 2)" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Practice</p><h2>Practice (1 of 2)</h2><p class="muted">Try each one on paper first, then check your answer.</p><div class="ex"><div class="qq">1. Why is local search incomplete?</div><details class="reveal"><summary>Show the answer</summary><div class="ans">It keeps no fringe of alternatives: once it stops at a local maximum or plateau it cannot go back and try other branches.</div></details></div><div class="ex"><div class="qq">2. Name four kinds of region where hill climbing can get stuck.</div><details class="reveal"><summary>Show the answer</summary><div class="ans">Local maxima, flat local maxima (plateaus), shoulders (without sideways moves) and ridges.</div></details></div><div class="ex"><div class="qq">3. How does random-restart hill climbing make the search complete with probability 1?</div><details class="reveal"><summary>Show the answer</summary><div class="ans">It keeps restarting from random states; if each run succeeds with probability p > 0, a success eventually happens, after 1/p restarts on average.</div></details></div>
+</div></section>
+<section class="slide " data-title="Practice (2 of 2)" aria-label="Practice (2 of 2)" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Practice</p><h2>Practice (2 of 2)</h2><p class="muted">Try each one on paper first, then check your answer.</p><div class="ex"><div class="qq">4. What is the acceptance probability of a worse move in simulated annealing, and what happens as T → 0?</div><details class="reveal"><summary>Show the answer</summary><div class="ans">e<sup>ΔE/T</sup> with ΔE < 0. As T → 0 the probability goes to 0 and the algorithm becomes hill climbing.</div></details></div><div class="ex"><div class="qq">5. Give single-point crossover offspring of 11011|001 and 10100|110 (cut after bit 5).</div><details class="reveal"><summary>Show the answer</summary><div class="ans">11011110 and 10100001.</div></details></div><div class="ex"><div class="qq">6. Why does a GA need mutation if it already has crossover?</div><details class="reveal"><summary>Show the answer</summary><div class="ans">Crossover only recombines genes already present in the population; mutation introduces new genetic material and keeps diversity, so the search does not stall.</div></details></div>
+</div></section>
+<section class="slide " data-title="Quiz" aria-label="Quiz" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Check yourself</p><h2>Quiz</h2><div><div class="quiz-host" data-quiz-key="5"></div><script type="application/json" class="quiz-json">[{"q": "Local search keeps…", "o": ["a fringe of paths", "a single current state (or a few)", "the whole state space", "a closed set"], "a": 1, "w": "No fringe: very little memory."}, {"q": "Hill climbing stops when…", "o": ["the goal is found", "no neighbour is better than the current state", "the temperature is zero", "the fringe is empty"], "a": 1, "w": "It has reached a local maximum."}, {"q": "A shoulder is…", "o": ["the global maximum", "a plateau with an uphill edge", "a narrow peak", "a dead end"], "a": 1, "w": "Sideways moves can cross it."}, {"q": "Simulated annealing accepts a worse move with probability…", "o": ["0", "1", "e<sup>ΔE/T<\/sup>", "T"], "a": 2, "w": "Less likely as T falls or as the move gets worse."}, {"q": "In a GA, the fitness function…", "o": ["decides the mutation rate", "measures how good a solution is", "creates offspring", "encodes the chromosome"], "a": 1, "w": "It ranks the individuals."}, {"q": "Roulette-wheel selection gives each individual a probability…", "o": ["equal for all", "proportional to its fitness", "proportional to its age", "of 0 or 1"], "a": 1, "w": "Fitter individuals get a bigger slice."}, {"q": "Two-point crossover exchanges…", "o": ["one bit", "the segment between two cut points", "every other bit", "the whole chromosome"], "a": 1, "w": "See the slides’ table."}, {"q": "Steepest-ascent hill climbing on random 8-queens boards succeeds about…", "o": ["14% of the time", "50%", "86%", "100%"], "a": 0, "w": "It gets stuck 86% of the time; sideways moves raise success to 94%."}]</script></div>
+</div></section>
+<section class="slide " data-title="Further learning" aria-label="Further learning" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Resources</p><h2>Further learning</h2><p class="muted">Free material to go deeper. Links open in a new tab.</p><div class="res-grid"><a class="res book" href="https://aima.cs.berkeley.edu/" target="_blank" rel="noopener noreferrer"><small>Book</small><b>AIMA section 4.1: local search and optimization ↗</b><span>Hill climbing, simulated annealing, beam search and genetic algorithms.</span></a><a class="res" href="https://en.wikipedia.org/wiki/Hill_climbing" target="_blank" rel="noopener noreferrer"><small>Article</small><b>Hill climbing ↗</b><span>Variants and problems with local maxima, ridges and plateaus.</span></a><a class="res" href="https://en.wikipedia.org/wiki/Simulated_annealing" target="_blank" rel="noopener noreferrer"><small>Article</small><b>Simulated annealing ↗</b><span>The physics analogy and acceptance probability.</span></a><a class="res" href="https://en.wikipedia.org/wiki/Genetic_algorithm" target="_blank" rel="noopener noreferrer"><small>Article</small><b>Genetic algorithm ↗</b><span>Encoding, selection, crossover and mutation in detail.</span></a><a class="res" href="https://rednuht.org/genetic_cars_2/" target="_blank" rel="noopener noreferrer"><small>Visualizer</small><b>Genetic algorithm walkers (BoxCar2D) ↗</b><span>Watch a GA evolve cars that drive over rough terrain.</span></a><a class="res" href="https://inst.eecs.berkeley.edu/~cs188/" target="_blank" rel="noopener noreferrer"><small>Course</small><b>CS 188 lecture: Local Search ↗</b><span>The Berkeley slides on hill climbing, annealing and GAs.</span></a></div>
+</div></section>
+<section class="slide " data-title="Summary" aria-label="Summary" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Summary · End of Topic 5</p><h2>Summary</h2><ul class="sumlist"><li>Local search improves a single state with local changes; it needs constant memory and suits optimization problems where only the final state matters.</li><li>Hill climbing moves to the best neighbour until none is better; it gets stuck on local maxima, plateaus, shoulders and ridges.</li><li>Sideways moves and random restarts fix many failures (8-queens: 14% → 94% with sideways moves).</li><li>Simulated annealing accepts worse moves with probability e<sup>ΔE/T</sup> and slowly lowers T; slow enough cooling finds the optimum.</li><li>Local beam search keeps the k best states; stochastic beam search leads to genetic algorithms.</li><li>A GA evolves a population: encode solutions, measure fitness, select, cross over and mutate.</li></ul><div class="nextcard"><a class="btn pri" href="06-adversarial-search.html">Next: Topic 6 · Adversarial Search</a><a class="btn" href="../practice.html#t5">More practice</a><a class="btn" href="../index.html">All topics</a></div>
+</div></section>
+</main>
+<footer class="deck-foot">
+  <button type="button" class="btn" id="prev">Previous</button>
+  <span class="counter" id="counter">1 / 31</span>
+  <button type="button" class="btn pri" id="next">Next</button>
+</footer>
+<aside id="slide-menu" hidden aria-label="Slide list"><div class="menu-head"><h3>Slides in this topic</h3><button type="button" id="btn-menu-close" class="menu-close" aria-label="Close slide list">&#10005;</button></div></aside>
+<noscript><p style="padding:20px">This lesson needs JavaScript for the slides and the interactive examples.</p></noscript>
+<script src="../js/core.js"></script>
+<script src="../js/diagram.js"></script>
+<script src="../js/clang.js"></script>
+<script src="../js/demos-a.js"></script>
+<script src="../js/demos-b.js"></script>
+<script src="../js/demos-c.js"></script>
+<script src="../js/figs-ai.js"></script>
+<script src="../js/art.js"></script>
+<script src="../js/quiz.js"></script>
+<script src="../js/page.js"></script>
+<script>window.AI_TOPIC = {"id": 5, "prev": "04-constraint-satisfaction.html", "next": "06-adversarial-search.html", "nextLabel": "Next topic"};</script>
+<script>mountPage();</script>
+<script src="../js/slides.js"></script>
+<script src="../js/annotate.js"></script>
+<script src="../js/analytics.js"
+        data-endpoint="https://analytics-proxy.ayansarkar1829.workers.dev"
+        data-project="CSE-315 Artificial Intelligence"></script>
+<script src="../js/course-events.js"></script>
+<!-- help --><script src="../js/help-data.js"></script><script src="../js/help.js"></script><script src="../js/feedback.js"></script><script src="../js/progress.js"></script><!-- /help -->
+</body>
+</html>

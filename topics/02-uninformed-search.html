@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uninformed Search – Topic 2 | CSE 315 Artificial Intelligence</title>
+<meta name="description" content="Reflex and planning agents, search problems and state spaces, state-space graphs and search trees, tree and graph search, and the uninformed strategies DFS, BFS, iterative deepening and uniform-cost search with their completeness, optimality and complexity. Interactive slides, diagrams, simulators and a quiz for topic 2 of the CSE 315 Artificial Intelligence course.">
+<meta name="keywords" content="search problem, state space, successor function, goal test, search tree, fringe, frontier, tree search, graph search, depth-first search, breadth-first search, iterative deepening, uniform cost search, completeness, optimality, time complexity, Romania map, CSE 315">
+<meta name="author" content="Artificial Intelligence Notes">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#A2243F" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#140B0F" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://ayan-1829.github.io/CSE-315-Artificial-Intelligence/topics/02-uninformed-search.html">
+<link rel="icon" type="image/svg+xml" href="../img/logo-mark.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="../img/favicon-16.png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Artificial Intelligence (CSE 315)">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Uninformed Search – Topic 2 | CSE 315 Artificial Intelligence">
+<meta property="og:description" content="Reflex and planning agents, search problems and state spaces, state-space graphs and search trees, tree and graph search, and the uninformed strategies DFS, BFS, iterative deepening and uniform-cost search with their completeness, optimality and complexity. Interactive slides, diagrams, simulators and a quiz for topic 2 of the CSE 315 Artificial Intelligence course.">
+<meta property="og:url" content="https://ayan-1829.github.io/CSE-315-Artificial-Intelligence/topics/02-uninformed-search.html">
+<meta property="og:image" content="https://ayan-1829.github.io/CSE-315-Artificial-Intelligence/img/og/02-uninformed-search.png?v=2">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Uninformed Search – Topic 2 | CSE 315 Artificial Intelligence">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Uninformed Search – Topic 2 | CSE 315 Artificial Intelligence">
+<meta name="twitter:description" content="Reflex and planning agents, search problems and state spaces, state-space graphs and search trees, tree and graph search, and the uninformed strategies DFS, BFS, iterative deepening and uniform-cost search with their completeness, optimality and complexity. Interactive slides, diagrams, simulators and a quiz for topic 2 of the CSE 315 Artificial Intelligence course.">
+<meta name="twitter:image" content="https://ayan-1829.github.io/CSE-315-Artificial-Intelligence/img/og/02-uninformed-search.png?v=2">
+<meta name="twitter:image:alt" content="Uninformed Search – Topic 2 | CSE 315 Artificial Intelligence">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Uninformed Search", "description": "Reflex and planning agents, search problems and state spaces, state-space graphs and search trees, tree and graph search, and the uninformed strategies DFS, BFS, iterative deepening and uniform-cost search with their completeness, optimality and complexity.", "position": 2, "educationalLevel": "Undergraduate", "learningResourceType": "Lecture slides", "inLanguage": "en", "isAccessibleForFree": true, "teaches": ["A search problem has a state space, a successor function with costs, a start state and a goal test; a solution is a plan.", "State-space graphs contain each state once; search trees contain plans and can repeat states (graph search avoids that with a closed set).", "All tree-search algorithms differ only in which fringe node they expand next.", "DFS (stack): O(bm) space, not complete in infinite spaces, not optimal. BFS (queue): complete, optimal for equal costs, O(bs) time and space.", "Iterative deepening gets BFS’s completeness with DFS’s memory, at little extra cost.", "UCS (priority queue on g) is complete and optimal, but explores in every direction because it knows nothing about the goal."], "keywords": "search problem, state space, successor function, goal test, search tree, fringe, frontier, tree search, graph search, depth-first search, breadth-first search, iterative deepening, uniform cost search, completeness, optimality, time complexity, Romania map, CSE 315", "url": "https://ayan-1829.github.io/CSE-315-Artificial-Intelligence/topics/02-uninformed-search.html", "image": "https://ayan-1829.github.io/CSE-315-Artificial-Intelligence/img/og/02-uninformed-search.png", "isPartOf": {"@type": "Course", "name": "Artificial Intelligence", "courseCode": "CSE 315", "url": "https://ayan-1829.github.io/CSE-315-Artificial-Intelligence/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Artificial Intelligence", "item": "https://ayan-1829.github.io/CSE-315-Artificial-Intelligence/"}, {"@type": "ListItem", "position": 2, "name": "Topic 2: Uninformed Search", "item": "https://ayan-1829.github.io/CSE-315-Artificial-Intelligence/topics/02-uninformed-search.html"}]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="deck-page">
+<div class="sr-only" id="live" aria-live="polite"></div>
+<header class="deck-bar">
+  <a class="home-link" href="../index.html" aria-label="Home: all topics"><img src="../img/logo-mark.svg" alt="" width="26" height="26"><span>Home</span></a>
+  <div class="deck-title"><span class="badge">2</span><span>Uninformed Search</span></div>
+  <div class="deck-actions">
+    <button type="button" class="btn sm" id="btn-menu" aria-expanded="false" aria-controls="slide-menu" aria-label="Slides"><svg class="btn-ic" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><rect x="3" y="4.5" width="18" height="3" rx="1"></rect><rect x="3" y="10.5" width="18" height="3" rx="1"></rect><rect x="3" y="16.5" width="18" height="3" rx="1"></rect></svg><span>Slides</span></button>
+    <button type="button" class="btn sm" id="btn-theme" aria-pressed="false" aria-label="Toggle dark mode"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"></path></svg><span>Dark mode</span></button>
+    <button type="button" class="btn sm" id="btn-fs" aria-pressed="false" aria-label="Full screen"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"></path></svg><span>Full screen</span></button>
+  </div>
+</header>
+<div class="deck-progress"><i id="progress-fill"></i></div>
+<main class="deck" id="deck">
+<section class="slide title-slide" data-title="Uninformed Search" aria-label="Uninformed Search" tabindex="-1"><div class="slide-inner">
+<span class="topic-art" data-art="2" aria-hidden="true"></span>
+<span class="badge big">2</span>
+<p class="kicker">Topic 2 · Midterm syllabus · Lectures 4–5 · AIMA 3.1–3.4</p>
+<h1>Uninformed Search</h1>
+<p class="lead">Reflex and planning agents, search problems and state spaces, state-space graphs and search trees, tree and graph search, and the uninformed strategies DFS, BFS, iterative deepening and uniform-cost search with their completeness, optimality and complexity.</p>
+<div class="row"><a class="btn pri" href="#s=2">Start</a><a class="btn" href="../index.html">All topics</a></div>
+</div></section>
+<section class="slide " data-title="Why this matters" aria-label="Why this matters" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Before we start</p><h2>Why this matters</h2><div class="hook"><p class="q">A tourist in Arad asks two locals for the way to Bucharest. The first gives the route with the fewest turns; the second, a taxi driver, gives the shortest in kilometres — and they are different routes. Both are right: they answered different questions.</p><p>A <b>search problem</b> says exactly what counts as a solution and what it costs. The <b>strategy</b> — which plan to try next — decides which answer you get and how much work it takes.</p><p>This topic formulates search problems and compares DFS, BFS, iterative deepening and uniform-cost search.</p></div>
+</div></section>
+<section class="slide " data-title="Outline" aria-label="Outline" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Topic 2 · Lectures 4–5</p><h2>Outline</h2><p class="muted">Select a topic to jump to the slide that explains it.</p><ol class="outline-list"><li><a href="#s=4">Agents that plan</a></li><li><a href="#s=6">Search problems</a></li><li><a href="#s=11">Graphs and search trees</a></li><li><a href="#s=14">Tree search</a></li><li><a href="#s=15">Depth-first search</a></li><li><a href="#s=18">Breadth-first search</a></li><li><a href="#s=21">Iterative deepening</a></li><li><a href="#s=23">Uniform cost search</a></li><li><a href="#s=29">Search and models</a></li></ol>
+</div></section>
+<section class="slide " data-title="Reflex agents" aria-label="Reflex agents" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Agents that plan</p><h2>Reflex agents</h2><ul><li>Reflex agents<ul><li>choose an action based on the current percept (and maybe memory)</li><li>may have memory or a model of the world’s current state</li><li>do <b>not</b> consider the future consequences of their actions</li><li>consider how the world <b>IS</b></li></ul></li><li>Can a reflex agent be rational? Yes — if the rules happen to be right for the situation (the “reflex optimal” demo). But a reflex Pac-Man that always heads for the nearest dot can dither forever when two dots are equally near (the “reflex odd” demo).</li></ul>
+</div></section>
+<section class="slide " data-title="Planning agents" aria-label="Planning agents" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Agents that plan</p><h2>Planning agents</h2><ul><li>Planning agents<ul><li>ask “<b>what if</b>”</li><li>make decisions based on (hypothesized) consequences of actions</li><li>must have a <b>model</b> of how the world evolves in response to actions</li><li>must formulate a <b>goal</b> (test)</li><li>consider how the world <b>WOULD BE</b></li></ul></li><li><b>Optimal vs complete planning</b>: find the best plan, or just any plan that works?</li><li><b>Planning vs replanning</b>: plan once and execute, or plan a little, act, and plan again (as in the replanning demo).</li></ul>
+</div></section>
+<section class="slide " data-title="Search problems" aria-label="Search problems" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Search problems</p><h2>Search problems</h2><div class="cols "><div><ul><li>A <b>search problem</b> consists of<ul><li>a <b>state space</b></li><li>a <b>successor function</b> (with actions and costs)</li><li>a <b>start state</b> and a <b>goal test</b></li></ul></li><li>A <b>solution</b> is a sequence of actions (a <b>plan</b>) which transforms the start state into a goal state.</li><li>Search problems are <b>models</b>: they keep only what matters for the decision.<span class="bookref">AIMA 3.1</span></li></ul></div><div><div class="callout">Pac-Man moving: successor of a state = (“N”, 1.0) → the state above, (“E”, 1.0) → the state to the right. Each successor comes with the action that leads there and its cost.</div></div></div>
+</div></section>
+<section class="slide " data-title="Example: traveling in Romania" aria-label="Example: traveling in Romania" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Search problems</p><h2>Example: traveling in Romania</h2><ul><li><b>State space</b>: cities</li><li><b>Successor function</b>: roads — go to an adjacent city with cost = distance</li><li><b>Start state</b>: Arad</li><li><b>Goal test</b>: is state == Bucharest?</li><li><b>Solution?</b> A sequence of roads, e.g. Arad → Sibiu → Fagaras → Bucharest (cost 450).</li></ul>
+</div></section>
+<section class="slide " data-title="Example: traveling in Romania (cont.)" aria-label="Example: traveling in Romania (cont.)" tabindex="-1"><div style="zoom:0.92;" class="slide-inner">
+<p class="kicker">Search problems</p><h2>Example: traveling in Romania (cont.)</h2><figure class="fig" data-fig="romania"><figcaption>Simplified road map of Romania with distances in km (AIMA figure 3.2).</figcaption></figure>
+</div></section>
+<section class="slide " data-title="What’s in a state space?" aria-label="What’s in a state space?" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Search problems</p><h2>What’s in a state space?</h2><ul><li>The <b>world state</b> includes every last detail of the environment.</li><li>A <b>search state</b> keeps only the details needed for planning (<b>abstraction</b>).</li></ul><div class="vs"><div><h4>Problem: pathing</h4><ul><li>States: (x, y) location</li><li>Actions: N, S, E, W</li><li>Successor: update location only</li><li>Goal test: is (x, y) = END</li></ul></div><div><h4>Problem: eat all dots</h4><ul><li>States: {(x, y), dot Booleans}</li><li>Actions: N, S, E, W</li><li>Successor: update location and possibly a dot Boolean</li><li>Goal test: dots all false</li></ul></div></div>
+</div></section>
+<section class="slide " data-title="State-space sizes" aria-label="State-space sizes" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Search problems</p><h2>State-space sizes</h2><ul><li>World state: agent positions 120, food count 30, ghost positions 12, agent facing N, S, E, W.</li><li>How many<ul><li>world states? 120 × 2<sup>30</sup> × 12<sup>2</sup> × 4</li><li>states for pathing? 120</li><li>states for eat-all-dots? 120 × 2<sup>30</sup></li></ul></li></ul><div data-demo="state-size"></div>
+</div></section>
+<section class="slide " data-title="Quiz: safe passage" aria-label="Quiz: safe passage" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Search problems</p><h2>Quiz: safe passage</h2><ul><li><b>Problem</b>: eat all dots while keeping the ghosts permanently scared.</li><li>What does the state space have to specify?</li></ul><details class="reveal"><summary>Show the answer</summary><div class="ans">(agent position, dot Booleans, power-pellet Booleans, remaining scared time)</div></details>
+</div></section>
+<section class="slide " data-title="State-space graphs" aria-label="State-space graphs" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Graphs and search trees</p><h2>State-space graphs</h2><ul><li><b>State-space graph</b>: a mathematical representation of a search problem</li><li><ul><li>nodes are (abstracted) world configurations</li><li>arcs represent successors (action results)</li><li>the goal test is a set of goal nodes (maybe only one)</li></ul></li><li>In a state-space graph, each state occurs <b>only once</b>.</li><li>We can rarely build this full graph in memory (it is too big), but it is a useful idea.</li></ul>
+</div></section>
+<section class="slide " data-title="State-space graphs (cont.)" aria-label="State-space graphs (cont.)" tabindex="-1"><div style="zoom:0.92;" class="slide-inner">
+<p class="kicker">Graphs and search trees</p><h2>State-space graphs (cont.)</h2><figure class="fig" data-fig="cs188-graph"><figcaption>A tiny state-space graph for a tiny search problem: S is the start, G the goal.</figcaption></figure>
+</div></section>
+<section class="slide " data-title="Search trees" aria-label="Search trees" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Graphs and search trees</p><h2>Search trees</h2><ul><li>A <b>search tree</b>: a “what if” tree of plans and their outcomes</li><li>The start state is the <b>root</b>; children correspond to successors</li><li>Nodes show states, but correspond to <b>plans</b> that achieve those states</li><li>For most problems we can never build the whole tree.</li><li><div class="callout">Each <b>node</b> in the search tree is an entire <b>path</b> in the state-space graph. We construct both on demand — and as little as possible.</div></li></ul>
+</div></section>
+<section class="slide " data-title="Search trees (cont.)" aria-label="Search trees (cont.)" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Graphs and search trees</p><h2>Search trees (cont.)</h2><figure class="fig" data-fig="romania-tree"><figcaption>The first two levels of the Romania search tree.</figcaption></figure>
+</div></section>
+<section class="slide " data-title="Quiz: graph vs tree" aria-label="Quiz: graph vs tree" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Graphs and search trees</p><h2>Quiz: graph vs tree</h2><ul><li>Consider a 4-state graph: S → a, S → b, a → b, a → G, b → a, b → G.</li><li>How big is its search tree from S?</li></ul><details class="reveal"><summary>Show the answer</summary><div class="ans">Infinite: a and b point to each other, so the tree contains S → a → b → a → b → … forever. <b>Lots of repeated structure in the search tree!</b> Graph search avoids it by never expanding a state twice.</div></details>
+</div></section>
+<section class="slide " data-title="Searching with a search tree" aria-label="Searching with a search tree" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Tree search</p><h2>Searching with a search tree</h2><div class="cols "><div><ul><li>Search<ul><li>expand out potential plans (tree nodes)</li><li>maintain a <b>fringe</b> (frontier) of partial plans under consideration</li><li>try to expand as few tree nodes as possible</li></ul></li><li>Important ideas<ul><li>fringe</li><li>expansion</li><li>exploration strategy</li></ul></li><li>Main question: <b>which fringe nodes to explore?</b></li></ul></div><div><pre class="code nonum pseudo small-code" data-hl="1">function TREE-SEARCH(problem, strategy) returns a solution, or failure
+    initialize the fringe using the start state of problem
+    loop do
+        if the fringe is empty then return failure
+        choose a leaf node from the fringe according to strategy
+        if the node contains a goal state then return the solution
+        else expand the node and add its children to the fringe</pre></div></div>
+</div></section>
+<section class="slide " data-title="Depth-first search (DFS)" aria-label="Depth-first search (DFS)" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Depth-first search</p><h2>Depth-first search (DFS)</h2><ul><li>Strategy: expand a <b>deepest</b> node first</li><li>Implementation: the fringe is a <b>LIFO stack</b></li></ul>
+</div></section>
+<section class="slide " data-title="Depth-first search (DFS) (cont.)" aria-label="Depth-first search (DFS) (cont.)" tabindex="-1"><div style="zoom:0.96;" class="slide-inner">
+<p class="kicker">Depth-first search</p><h2>Depth-first search (DFS) (cont.)</h2><div data-demo="search" data-graph="cs188" data-algo="dfs" data-algos="dfs,bfs,ucs"></div>
+</div></section>
+<section class="slide " data-title="Search algorithm properties" aria-label="Search algorithm properties" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Depth-first search</p><h2>Search algorithm properties</h2><ul><li><b>Complete</b>: guaranteed to find a solution if one exists?</li><li><b>Optimal</b>: guaranteed to find the least-cost path?</li><li><b>Time complexity</b>?</li><li><b>Space complexity</b>?</li><li>Cartoon of a search tree<ul><li>b is the branching factor</li><li>m is the maximum depth</li><li>solutions at various depths</li></ul></li><li>Number of nodes in the entire tree: 1 + b + b<sup>2</sup> + … + b<sup>m</sup> = O(b<sup>m</sup>)</li></ul>
+</div></section>
+<section class="slide " data-title="Search algorithm properties (cont.)" aria-label="Search algorithm properties (cont.)" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Depth-first search</p><h2>Search algorithm properties (cont.)</h2><figure class="fig" data-fig="tiers"><figcaption>Tier k of the tree holds b<sup>k</sup> nodes.</figcaption></figure>
+</div></section>
+<section class="slide " data-title="DFS properties" aria-label="DFS properties" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Depth-first search</p><h2>DFS properties</h2><ul><li>What nodes does DFS expand? Some left prefix of the tree — it could process the whole tree. If m is finite, it takes time <b>O(b<sup>m</sup>)</b>.</li><li>How much space does the fringe take? Only the siblings on the path to the root: <b>O(bm)</b>.</li><li>Is it complete? m could be infinite, so only if we prevent cycles.</li><li>Is it optimal? <b>No</b>: it finds the “leftmost” solution, regardless of depth or cost.</li></ul>
+</div></section>
+<section class="slide " data-title="Breadth-first search (BFS)" aria-label="Breadth-first search (BFS)" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Breadth-first search</p><h2>Breadth-first search (BFS)</h2><ul><li>Strategy: expand a <b>shallowest</b> node first</li><li>Implementation: the fringe is a <b>FIFO queue</b></li></ul>
+</div></section>
+<section class="slide " data-title="Breadth-first search (BFS) (cont.)" aria-label="Breadth-first search (BFS) (cont.)" tabindex="-1"><div style="zoom:0.96;" class="slide-inner">
+<p class="kicker">Breadth-first search</p><h2>Breadth-first search (BFS) (cont.)</h2><div data-demo="search" data-graph="cs188" data-algo="bfs" data-algos="dfs,bfs,ucs"></div>
+</div></section>
+<section class="slide " data-title="BFS properties" aria-label="BFS properties" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Breadth-first search</p><h2>BFS properties</h2><ul><li>What nodes does BFS expand? All nodes above the shallowest solution. If its depth is s, search takes time <b>O(b<sup>s</sup>)</b>.</li><li>How much space does the fringe take? Roughly the last tier: <b>O(b<sup>s</sup>)</b>.</li><li>Is it complete? s must be finite if a solution exists, so <b>yes</b>.</li><li>Is it optimal? Only if all step costs are 1 (more on costs later).</li></ul><div class="callout warn">AIMA (figure 3.13): at depth 10 with b = 10, BFS needs about 10<sup>10</sup> nodes — hours of time and 10 terabytes of memory. Memory is the bigger problem.</div>
+</div></section>
+<section class="slide " data-title="Quiz: DFS vs BFS" aria-label="Quiz: DFS vs BFS" tabindex="-1"><div style="zoom:0.91;" class="slide-inner">
+<p class="kicker">Breadth-first search</p><h2>Quiz: DFS vs BFS</h2><ul><li>When will BFS outperform DFS? When the solution is shallow but the tree is deep (or infinite), or when we need the shortest path in steps.</li><li>When will DFS outperform BFS? When solutions are deep and plentiful, and memory is limited: DFS keeps only one path plus siblings.</li></ul><p class="small">Try both on the grid below: BFS spreads out in rings; DFS shoots off in one direction.</p><div data-demo="grid-search" data-algo="bfs" data-preset="maze"></div>
+</div></section>
+<section class="slide " data-title="Iterative deepening" aria-label="Iterative deepening" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Iterative deepening</p><h2>Iterative deepening</h2><div class="cols "><div><ul><li>Idea: get DFS’s space advantage with BFS’s time / shallow-solution advantages</li><li><ul><li>Run a DFS with depth limit 1. If no solution…</li><li>Run a DFS with depth limit 2. If no solution…</li><li>Run a DFS with depth limit 3. …</li></ul></li><li>Isn’t that wastefully redundant? Generally most work happens in the lowest level searched, so not so bad!</li><li>For b = 10, d = 5: 123,450 nodes generated against 111,110 for BFS — only 11% more.<span class="bookref">AIMA 3.4.5</span></li></ul></div><div><div class="callout">Iterative deepening is the preferred uninformed method when the search space is large and the depth of the solution is not known.</div></div></div>
+</div></section>
+<section class="slide " data-title="Iterative deepening, step by step" aria-label="Iterative deepening, step by step" tabindex="-1"><div style="zoom:0.96;" class="slide-inner">
+<p class="kicker">Interactive</p><h2>Iterative deepening, step by step</h2><div data-demo="search" data-graph="cs188" data-algo="ids" data-algos="ids,dfs,bfs" data-nomode="1"></div>
+</div></section>
+<section class="slide " data-title="Cost-sensitive search" aria-label="Cost-sensitive search" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Uniform cost search</p><h2>Cost-sensitive search</h2><ul><li>BFS finds the shortest path in terms of <b>number of actions</b>.</li><li>It does not find the <b>least-cost</b> path.</li><li>We now cover a similar algorithm which does find the least-cost path.</li></ul><div class="callout">On the Romania map BFS returns Arad → Sibiu → Fagaras → Bucharest: 3 roads but 450 km. The cheapest route, via Rimnicu Vilcea and Pitesti, is 418 km.</div>
+</div></section>
+<section class="slide " data-title="Uniform cost search (UCS)" aria-label="Uniform cost search (UCS)" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Uniform cost search</p><h2>Uniform cost search (UCS)</h2><ul><li>Strategy: expand a <b>cheapest</b> node first</li><li>Fringe is a <b>priority queue</b> (priority: cumulative cost g(n))</li><li>The goal test is applied when a node is <b>taken off</b> the fringe, not when it is added — a cheaper path may still turn up.</li></ul>
+</div></section>
+<section class="slide " data-title="Uniform cost search (UCS) (cont.)" aria-label="Uniform cost search (UCS) (cont.)" tabindex="-1"><div style="zoom:0.96;" class="slide-inner">
+<p class="kicker">Uniform cost search</p><h2>Uniform cost search (UCS) (cont.)</h2><div data-demo="search" data-graph="cs188" data-algo="ucs" data-algos="dfs,bfs,ucs"></div>
+</div></section>
+<section class="slide " data-title="UCS properties" aria-label="UCS properties" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Uniform cost search</p><h2>UCS properties</h2><ul><li>What nodes does UCS expand? All nodes with cost less than the cheapest solution.</li><li>If that solution costs C* and arcs cost at least ε, the “effective depth” is roughly C*/ε.</li><li>Takes time <b>O(b<sup>C*/ε</sup>)</b> (exponential in effective depth); the fringe holds roughly the last tier: <b>O(b<sup>C*/ε</sup>)</b>.</li><li>Is it complete? Assuming the best solution has a finite cost and the minimum arc cost is positive, <b>yes</b>.</li><li>Is it optimal? <b>Yes</b> (proof next topic, via A*).</li></ul>
+</div></section>
+<section class="slide " data-title="Uniform cost issues" aria-label="Uniform cost issues" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Uniform cost search</p><h2>Uniform cost issues</h2><ul><li>Remember: UCS explores increasing <b>cost contours</b></li><li>The good: UCS is complete and optimal!</li><li>The bad<ul><li>explores options in every “direction”</li><li>has no information about where the goal is</li></ul></li><li>We’ll fix that soon!</li></ul>
+</div></section>
+<section class="slide " data-title="Uniform cost issues (cont.)" aria-label="Uniform cost issues (cont.)" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Uniform cost search</p><h2>Uniform cost issues (cont.)</h2><figure class="fig" data-fig="contours"><figcaption>UCS expands in rings of equal cost around the start; A* (next topic) stretches them toward the goal.</figcaption></figure>
+</div></section>
+<section class="slide " data-title="Romania: compare the algorithms" aria-label="Romania: compare the algorithms" tabindex="-1"><div style="zoom:0.91;" class="slide-inner">
+<p class="kicker">Interactive</p><h2>Romania: compare the algorithms</h2><div data-demo="search" data-graph="romania" data-algo="ucs" data-algos="bfs,dfs,ids,ucs"></div>
+</div></section>
+<section class="slide " data-title="Grid: DFS, BFS or UCS?" aria-label="Grid: DFS, BFS or UCS?" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Interactive</p><h2>Grid: DFS, BFS or UCS?</h2><p>Water costs 4 to enter. Which algorithm finds the cheapest way across?</p><div data-demo="grid-search" data-algo="ucs" data-preset="water"></div>
+</div></section>
+<section class="slide " data-title="The one queue" aria-label="The one queue" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Search and models</p><h2>The one queue</h2><ul><li>All these search algorithms are the same except for <b>fringe strategies</b>.</li><li>Conceptually, all fringes are priority queues (collections of nodes with attached priorities).</li><li>Practically, for DFS and BFS you can avoid the log(n) overhead of an actual priority queue by using stacks and queues.</li><li>You can even code one implementation that takes a variable queuing object.</li></ul><div class="scrollx"><table class="doc"><thead><tr><th>Algorithm</th><th>Fringe</th><th>Priority</th></tr></thead><tbody><tr><td>DFS</td><td>stack (LIFO)</td><td>−depth</td></tr><tr><td>BFS</td><td>queue (FIFO)</td><td>depth</td></tr><tr><td>UCS</td><td>priority queue</td><td>g(n), path cost</td></tr><tr><td>Greedy (next topic)</td><td>priority queue</td><td>h(n)</td></tr><tr><td>A* (next topic)</td><td>priority queue</td><td>g(n) + h(n)</td></tr></tbody></table></div>
+</div></section>
+<section class="slide " data-title="Search and models" aria-label="Search and models" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Search and models</p><h2>Search and models</h2><ul><li>Search operates over <b>models</b> of the world.</li><li>The agent doesn’t actually try all the plans out in the real world! Planning is all “in simulation”.</li><li>Your search is only as good as your models…</li></ul><div class="callout warn">“Search gone wrong”: a route planner whose map has a bridge that has since closed will happily plan across it.</div>
+</div></section>
+<section class="slide " data-title="Implementation hints" aria-label="Implementation hints" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Search and models</p><h2>Implementation hints</h2><ul><li>Graph search is almost always better than tree search (when not? when memory is too small to store the closed set).</li><li>Implement your closed list as a <b>dict or set</b>, not a list.</li><li>Nodes are conceptually paths, but it is better to represent them with a state, a cost, the last action and a reference to the parent node.</li></ul><pre class="code nonum pseudo small-code" data-hl="1">function GRAPH-SEARCH(problem, fringe) returns a solution, or failure
+    closed ← an empty set
+    fringe ← INSERT(MAKE-NODE(INITIAL-STATE[problem]), fringe)
+    loop do
+        if fringe is empty then return failure
+        node ← REMOVE-FRONT(fringe)
+        if GOAL-TEST(problem, STATE[node]) then return node
+        if STATE[node] is not in closed then
+            add STATE[node] to closed
+            for child-node in EXPAND(STATE[node], problem) do
+                fringe ← INSERT(child-node, fringe)</pre>
+</div></section>
+<section class="slide " data-title="Worked example 1" aria-label="Worked example 1" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Worked example 1 of 3</p><h2>Worked example 1</h2><div class="ex"><div class="qq">On the lecture graph (S to G), run BFS and DFS (graph search, children in alphabetical order). Which paths do they return?</div><details class="reveal"><summary>Show the solution</summary><div class="ans"><p><b>BFS</b> expands S, then d, e, p, then b, c, h, r, q, then a, f, and finds G from f: <b>S → e → r → f → G</b> (4 steps, cost 14).</p><p><b>DFS</b> expands S, d, b, a (a dead end), then c, then e → h → p → q (another dead end), then r → f and finds G: <b>S → d → e → r → f → G</b> (cost 10). Step through both in the simulator to check.</p></div></details></div>
+</div></section>
+<section class="slide " data-title="Worked example 2" aria-label="Worked example 2" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Worked example 2 of 3</p><h2>Worked example 2</h2><div class="ex"><div class="qq">Run uniform-cost search on the same graph. What does it return, and why is it optimal?</div><details class="reveal"><summary>Show the solution</summary><div class="ans"><p>UCS pops nodes in order of path cost: S(0), p(1), d(3), b(4), e(5), a(6), r(7), f(8) and then G(10). It returns <b>S → d → e → r → f → G</b> with cost <b>10</b>. Because it always expands the cheapest path first and only stops when the goal is taken off the fringe, no cheaper path to G can remain on the fringe.</p></div></details></div>
+</div></section>
+<section class="slide " data-title="Worked example 3" aria-label="Worked example 3" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Worked example 3 of 3</p><h2>Worked example 3</h2><div class="ex"><div class="qq">BFS needs 10<sup>6</sup> nodes per depth level for b = 10, d = 6 at 1 KB per node. Estimate its memory.</div><details class="reveal"><summary>Show the solution</summary><div class="ans"><p>Nodes generated ≈ b + b² + … + b<sup>d</sup> ≈ 1.1 × 10<sup>6</sup>, so about 1 GB. At d = 10 it would be about 10 TB — memory, not time, is what kills BFS.</p></div></details></div>
+</div></section>
+<section class="slide " data-title="Practice (1 of 2)" aria-label="Practice (1 of 2)" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Practice</p><h2>Practice (1 of 2)</h2><p class="muted">Try each one on paper first, then check your answer.</p><div class="ex"><div class="qq">1. List the four parts of a search problem.</div><details class="reveal"><summary>Show the answer</summary><div class="ans">A state space, a successor function (with actions and costs), a start state and a goal test.</div></details></div><div class="ex"><div class="qq">2. What is the difference between a world state and a search state?</div><details class="reveal"><summary>Show the answer</summary><div class="ans">The world state includes every detail of the environment; a search state keeps only the details needed for the problem (abstraction).</div></details></div><div class="ex"><div class="qq">3. Why is DFS not optimal?</div><details class="reveal"><summary>Show the answer</summary><div class="ans">It returns the first (leftmost) solution it reaches, regardless of its depth or cost.</div></details></div>
+</div></section>
+<section class="slide " data-title="Practice (2 of 2)" aria-label="Practice (2 of 2)" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Practice</p><h2>Practice (2 of 2)</h2><p class="muted">Try each one on paper first, then check your answer.</p><div class="ex"><div class="qq">4. Give the time and space complexity of BFS.</div><details class="reveal"><summary>Show the answer</summary><div class="ans">O(b<sup>s</sup>) time and O(b<sup>s</sup>) space, where s is the depth of the shallowest solution.</div></details></div><div class="ex"><div class="qq">5. Why does iterative deepening not waste much time?</div><details class="reveal"><summary>Show the answer</summary><div class="ans">Most nodes are in the deepest level searched; the repeated shallower levels are a small fraction (about 11% extra for b = 10).</div></details></div><div class="ex"><div class="qq">6. When is BFS optimal, and which uninformed algorithm is optimal with arbitrary positive step costs?</div><details class="reveal"><summary>Show the answer</summary><div class="ans">BFS is optimal when all step costs are equal. Uniform-cost search is optimal with any positive step costs.</div></details></div>
+</div></section>
+<section class="slide " data-title="Quiz" aria-label="Quiz" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Check yourself</p><h2>Quiz</h2><div><div class="quiz-host" data-quiz-key="2"></div><script type="application/json" class="quiz-json">[{"q": "DFS uses a fringe that is a…", "o": ["FIFO queue", "LIFO stack", "priority queue on g", "priority queue on h"], "a": 1, "w": "Deepest node first."}, {"q": "BFS is guaranteed optimal when…", "o": ["the tree is finite", "all step costs are equal", "the heuristic is admissible", "never"], "a": 1, "w": "It finds the path with the fewest actions."}, {"q": "The space complexity of DFS is…", "o": ["O(b<sup>m<\/sup>)", "O(bm)", "O(b<sup>s<\/sup>)", "O(1)"], "a": 1, "w": "Only the siblings along the current path."}, {"q": "Uniform-cost search expands the node with the lowest…", "o": ["depth", "heuristic h(n)", "path cost g(n)", "number of children"], "a": 2, "w": "Cumulative cost."}, {"q": "Each node in a search tree corresponds to…", "o": ["a single state only", "an entire path (plan) in the state-space graph", "an action", "a goal"], "a": 1, "w": "Nodes are plans."}, {"q": "Iterative deepening combines…", "o": ["DFS’s space with BFS’s completeness", "UCS’s cost with DFS’s speed", "A* with greedy", "tree and graph search"], "a": 0, "w": "Repeated depth-limited DFS."}, {"q": "Graph search differs from tree search by…", "o": ["using a heuristic", "never expanding the same state twice", "searching backwards", "using a stack"], "a": 1, "w": "It keeps a closed set."}, {"q": "How many states does the “eat all dots” problem have with 120 positions and 30 dots?", "o": ["120", "120 × 30", "120 × 2<sup>30<\/sup>", "2<sup>120<\/sup>"], "a": 2, "w": "Position times one Boolean per dot."}]</script></div>
+</div></section>
+<section class="slide " data-title="Further learning" aria-label="Further learning" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Resources</p><h2>Further learning</h2><p class="muted">Free material to go deeper. Links open in a new tab.</p><div class="res-grid"><a class="res book" href="https://aima.cs.berkeley.edu/" target="_blank" rel="noopener noreferrer"><small>Book</small><b>AIMA chapter 3: Solving Problems by Searching ↗</b><span>Sections 3.1–3.4 cover this topic.</span></a><a class="res" href="https://inst.eecs.berkeley.edu/~cs188/" target="_blank" rel="noopener noreferrer"><small>Course</small><b>CS 188 lecture: Uninformed Search ↗</b><span>The Berkeley lecture these slides come from, with videos of the Pac-Man demos.</span></a><a class="res" href="https://qiao.github.io/PathFinding.js/visual/" target="_blank" rel="noopener noreferrer"><small>Visualizer</small><b>PathFinding.js ↗</b><span>Draw walls and watch BFS, DFS, Dijkstra and A* on a grid.</span></a><a class="res" href="https://en.wikipedia.org/wiki/Breadth-first_search" target="_blank" rel="noopener noreferrer"><small>Article</small><b>Breadth-first search ↗</b><span>Pseudocode and properties.</span></a><a class="res" href="https://en.wikipedia.org/wiki/Iterative_deepening_depth-first_search" target="_blank" rel="noopener noreferrer"><small>Article</small><b>Iterative deepening depth-first search ↗</b><span>Why the repetition costs little.</span></a><a class="res" href="https://en.wikipedia.org/wiki/Dijkstra%27s_algorithm" target="_blank" rel="noopener noreferrer"><small>Article</small><b>Dijkstra’s algorithm ↗</b><span>Uniform-cost search is Dijkstra’s algorithm stopped at the goal.</span></a></div>
+</div></section>
+<section class="slide " data-title="Summary" aria-label="Summary" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Summary · End of Topic 2</p><h2>Summary</h2><ul class="sumlist"><li>A search problem has a state space, a successor function with costs, a start state and a goal test; a solution is a plan.</li><li>State-space graphs contain each state once; search trees contain plans and can repeat states (graph search avoids that with a closed set).</li><li>All tree-search algorithms differ only in which fringe node they expand next.</li><li>DFS (stack): O(bm) space, not complete in infinite spaces, not optimal. BFS (queue): complete, optimal for equal costs, O(b<sup>s</sup>) time and space.</li><li>Iterative deepening gets BFS’s completeness with DFS’s memory, at little extra cost.</li><li>UCS (priority queue on g) is complete and optimal, but explores in every direction because it knows nothing about the goal.</li></ul><div class="nextcard"><a class="btn pri" href="03-informed-search.html">Next: Topic 3 · Informed Search</a><a class="btn" href="../practice.html#t2">More practice</a><a class="btn" href="../index.html">All topics</a></div>
+</div></section>
+</main>
+<footer class="deck-foot">
+  <button type="button" class="btn" id="prev">Previous</button>
+  <span class="counter" id="counter">1 / 39</span>
+  <button type="button" class="btn pri" id="next">Next</button>
+</footer>
+<aside id="slide-menu" hidden aria-label="Slide list"><div class="menu-head"><h3>Slides in this topic</h3><button type="button" id="btn-menu-close" class="menu-close" aria-label="Close slide list">&#10005;</button></div></aside>
+<noscript><p style="padding:20px">This lesson needs JavaScript for the slides and the interactive examples.</p></noscript>
+<script src="../js/core.js"></script>
+<script src="../js/diagram.js"></script>
+<script src="../js/clang.js"></script>
+<script src="../js/demos-a.js"></script>
+<script src="../js/demos-b.js"></script>
+<script src="../js/demos-c.js"></script>
+<script src="../js/figs-ai.js"></script>
+<script src="../js/art.js"></script>
+<script src="../js/quiz.js"></script>
+<script src="../js/page.js"></script>
+<script>window.AI_TOPIC = {"id": 2, "prev": "01-introduction-and-agents.html", "next": "03-informed-search.html", "nextLabel": "Next topic"};</script>
+<script>mountPage();</script>
+<script src="../js/slides.js"></script>
+<script src="../js/annotate.js"></script>
+<script src="../js/analytics.js"
+        data-endpoint="https://analytics-proxy.ayansarkar1829.workers.dev"
+        data-project="CSE-315 Artificial Intelligence"></script>
+<script src="../js/course-events.js"></script>
+<!-- help --><script src="../js/help-data.js"></script><script src="../js/help.js"></script><script src="../js/feedback.js"></script><script src="../js/progress.js"></script><!-- /help -->
+</body>
+</html>

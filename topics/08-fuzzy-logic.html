@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fuzzy Logic and Fuzzy Expert Systems – Topic 8 | CSE 315 Artificial Intelligence</title>
+<meta name="description" content="Expert systems, why vague terms need fuzzy logic, fuzzy sets and membership functions (the “tall men” example), linguistic variables and hedges, fuzzy set operations, fuzzy rules, and Mamdani inference — fuzzification, rule evaluation, aggregation and centroid defuzzification — on the project-risk and heater examples. Interactive slides, diagrams, simulators and a quiz for topic 8 of the CSE 315 Artificial Intelligence course.">
+<meta name="keywords" content="fuzzy logic, fuzzy set, membership function, degree of membership, crisp set, linguistic variable, hedge, fuzzy rule, fuzzy inference, Mamdani, fuzzification, rule evaluation, aggregation, defuzzification, centroid, centre of gravity, fuzzy expert system, Lotfi Zadeh, CSE 315">
+<meta name="author" content="Artificial Intelligence Notes">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#A2243F" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#140B0F" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://ayan-1829.github.io/CSE-315-Artificial-Intelligence/topics/08-fuzzy-logic.html">
+<link rel="icon" type="image/svg+xml" href="../img/logo-mark.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="../img/favicon-16.png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Artificial Intelligence (CSE 315)">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Fuzzy Logic and Fuzzy Expert Systems – Topic 8 | CSE 315 Artificial Intelligence">
+<meta property="og:description" content="Expert systems, why vague terms need fuzzy logic, fuzzy sets and membership functions (the “tall men” example), linguistic variables and hedges, fuzzy set operations, fuzzy rules, and Mamdani inference — fuzzification, rule evaluation, aggregation and centroid defuzzification — on the project-risk and heater examples. Interactive slides, diagrams, simulators and a quiz for topic 8 of the CSE 315 Artificial Intelligence course.">
+<meta property="og:url" content="https://ayan-1829.github.io/CSE-315-Artificial-Intelligence/topics/08-fuzzy-logic.html">
+<meta property="og:image" content="https://ayan-1829.github.io/CSE-315-Artificial-Intelligence/img/og/08-fuzzy-logic.png?v=2">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Fuzzy Logic and Fuzzy Expert Systems – Topic 8 | CSE 315 Artificial Intelligence">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Fuzzy Logic and Fuzzy Expert Systems – Topic 8 | CSE 315 Artificial Intelligence">
+<meta name="twitter:description" content="Expert systems, why vague terms need fuzzy logic, fuzzy sets and membership functions (the “tall men” example), linguistic variables and hedges, fuzzy set operations, fuzzy rules, and Mamdani inference — fuzzification, rule evaluation, aggregation and centroid defuzzification — on the project-risk and heater examples. Interactive slides, diagrams, simulators and a quiz for topic 8 of the CSE 315 Artificial Intelligence course.">
+<meta name="twitter:image" content="https://ayan-1829.github.io/CSE-315-Artificial-Intelligence/img/og/08-fuzzy-logic.png?v=2">
+<meta name="twitter:image:alt" content="Fuzzy Logic and Fuzzy Expert Systems – Topic 8 | CSE 315 Artificial Intelligence">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Fuzzy Logic and Fuzzy Expert Systems", "description": "Expert systems, why vague terms need fuzzy logic, fuzzy sets and membership functions (the “tall men” example), linguistic variables and hedges, fuzzy set operations, fuzzy rules, and Mamdani inference — fuzzification, rule evaluation, aggregation and centroid defuzzification — on the project-risk and heater examples.", "position": 8, "educationalLevel": "Undergraduate", "learningResourceType": "Lecture slides", "inLanguage": "en", "isAccessibleForFree": true, "teaches": ["Fuzzy logic represents vague expert knowledge with degrees of truth in [0, 1] instead of true/false.", "A fuzzy set has a membership function μ(x); a crisp set’s characteristic function is only 0 or 1.", "Linguistic variables take words as values; hedges such as “very” (μ²) and “somewhat” (√μ) modify them.", "Fuzzy NOT, AND and OR are 1 − μ, min and max.", "Mamdani inference: fuzzify the inputs, evaluate the rules (clip the consequents), aggregate with max, and defuzzify with the centroid.", "Examples: project risk 67.4% (funding 35%, staffing 60%); heater power 76% at 18 °C."], "keywords": "fuzzy logic, fuzzy set, membership function, degree of membership, crisp set, linguistic variable, hedge, fuzzy rule, fuzzy inference, Mamdani, fuzzification, rule evaluation, aggregation, defuzzification, centroid, centre of gravity, fuzzy expert system, Lotfi Zadeh, CSE 315", "url": "https://ayan-1829.github.io/CSE-315-Artificial-Intelligence/topics/08-fuzzy-logic.html", "image": "https://ayan-1829.github.io/CSE-315-Artificial-Intelligence/img/og/08-fuzzy-logic.png", "isPartOf": {"@type": "Course", "name": "Artificial Intelligence", "courseCode": "CSE 315", "url": "https://ayan-1829.github.io/CSE-315-Artificial-Intelligence/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Artificial Intelligence", "item": "https://ayan-1829.github.io/CSE-315-Artificial-Intelligence/"}, {"@type": "ListItem", "position": 2, "name": "Topic 8: Fuzzy Logic and Fuzzy Expert Systems", "item": "https://ayan-1829.github.io/CSE-315-Artificial-Intelligence/topics/08-fuzzy-logic.html"}]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="deck-page">
+<div class="sr-only" id="live" aria-live="polite"></div>
+<header class="deck-bar">
+  <a class="home-link" href="../index.html" aria-label="Home: all topics"><img src="../img/logo-mark.svg" alt="" width="26" height="26"><span>Home</span></a>
+  <div class="deck-title"><span class="badge">8</span><span>Fuzzy Logic and Fuzzy Expert Systems</span></div>
+  <div class="deck-actions">
+    <button type="button" class="btn sm" id="btn-menu" aria-expanded="false" aria-controls="slide-menu" aria-label="Slides"><svg class="btn-ic" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><rect x="3" y="4.5" width="18" height="3" rx="1"></rect><rect x="3" y="10.5" width="18" height="3" rx="1"></rect><rect x="3" y="16.5" width="18" height="3" rx="1"></rect></svg><span>Slides</span></button>
+    <button type="button" class="btn sm" id="btn-theme" aria-pressed="false" aria-label="Toggle dark mode"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"></path></svg><span>Dark mode</span></button>
+    <button type="button" class="btn sm" id="btn-fs" aria-pressed="false" aria-label="Full screen"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"></path></svg><span>Full screen</span></button>
+  </div>
+</header>
+<div class="deck-progress"><i id="progress-fill"></i></div>
+<main class="deck" id="deck">
+<section class="slide title-slide" data-title="Fuzzy Logic and Fuzzy Expert Systems" aria-label="Fuzzy Logic and Fuzzy Expert Systems" tabindex="-1"><div class="slide-inner">
+<span class="topic-art" data-art="8" aria-hidden="true"></span>
+<span class="badge big">8</span>
+<p class="kicker">Topic 8 · Final syllabus · Lectures 18–19 · AIMA 14.7; Negnevitsky ch. 4</p>
+<h1>Fuzzy Logic and Fuzzy Expert Systems</h1>
+<p class="lead">Expert systems, why vague terms need fuzzy logic, fuzzy sets and membership functions (the “tall men” example), linguistic variables and hedges, fuzzy set operations, fuzzy rules, and Mamdani inference — fuzzification, rule evaluation, aggregation and centroid defuzzification — on the project-risk and heater examples.</p>
+<div class="row"><a class="btn pri" href="#s=2">Start</a><a class="btn" href="../index.html">All topics</a></div>
+</div></section>
+<section class="slide " data-title="Why this matters" aria-label="Why this matters" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Before we start</p><h2>Why this matters</h2><div class="hook"><p class="q">A mother tells her son to cook the rice “until it is a little soft, not too much”. He asks: “How many minutes?” She says: “You’ll know.” A computer would not know — unless it understands “a little” and “not too much”.</p><p>People reason with vague words like warm, tall and slightly overloaded. <b>Fuzzy logic</b> gives each word a degree of truth between 0 and 1, so a machine can follow rules written in the expert’s own words and still produce a precise answer.</p><p>This topic covers fuzzy sets, fuzzy rules and the four steps of fuzzy inference.</p></div>
+</div></section>
+<section class="slide " data-title="Outline" aria-label="Outline" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Topic 8 · Lectures 18–19</p><h2>Outline</h2><p class="muted">Select a topic to jump to the slide that explains it.</p><ol class="outline-list"><li><a href="#s=4">Fuzzy expert systems</a></li><li><a href="#s=7">Fuzzy sets</a></li><li><a href="#s=13">Fuzzy rules and inference</a></li></ol>
+</div></section>
+<section class="slide " data-title="Expert systems" aria-label="Expert systems" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Fuzzy expert systems</p><h2>Expert systems</h2><ul><li>An <b>expert system</b> captures a human expert’s knowledge so a computer can give advice in a narrow domain (medicine, engineering, finance).</li><li>Three kinds in this lecture<ul><li><b>Rule-based</b>: IF … THEN … rules and an inference engine</li><li><b>Frame-based</b>: knowledge stored in structured frames (objects with slots)</li><li><b>Fuzzy</b>: rules over vague terms, using fuzzy logic instead of Boolean logic</li></ul></li><li>The 1980s expert-systems boom (Topic 1) ran into a problem: experts speak in vague terms.</li></ul>
+</div></section>
+<section class="slide " data-title="Why fuzzy?" aria-label="Why fuzzy?" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Fuzzy expert systems</p><h2>Why fuzzy?</h2><ul><li>An expert might say: “<i>Though the power transformer is <b>slightly overloaded</b>, I can keep this load <b>for a while</b>.</i>”</li><li>Another expert in the same domain understands it at once.</li><li>But a knowledge engineer would have difficulty giving a computer the same level of understanding.</li><li>How can we represent expert knowledge that uses <b>vague and ambiguous terms</b> in a computer?</li></ul><div class="callout">A <b>fuzzy expert system</b> uses fuzzy logic instead of Boolean logic: a collection of fuzzy rules and membership functions used to reason about data.</div>
+</div></section>
+<section class="slide " data-title="What is fuzzy logic?" aria-label="What is fuzzy logic?" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Fuzzy expert systems</p><h2>What is fuzzy logic?</h2><ul><li>Fuzzy logic is a logic that describes <b>fuzziness</b>. It tries to model the human sense of words, decision making and common sense, leading to more human-like machines.</li><li>Fuzzy logic is a set of mathematical principles for knowledge representation based on <b>degrees of membership</b> rather than the crisp membership of classical binary logic.</li><li>Unlike two-valued Boolean logic, fuzzy logic is <b>multi-valued</b>: truth is any number in [0, 1].</li><li>History<ul><li>1930s: Jan Łukasiewicz, a Polish philosopher, extended truth values to the range 0 to 1</li><li>1937: Max Black defined the first simple fuzzy set</li><li>1965: Lotfi Zadeh rediscovered fuzziness, identified and explored it</li></ul></li></ul><div class="callout">AIMA (14.7) is careful: fuzzy logic is about <b>degree of truth</b> (“how tall is tall?”), not about uncertainty. Probability says whether something is true; fuzziness says how true it is.<span class="bookref">AIMA 14.7.2</span></div>
+</div></section>
+<section class="slide " data-title="Fuzzy sets" aria-label="Fuzzy sets" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Fuzzy sets</p><h2>Fuzzy sets</h2><ul><li>Classical set theory uses only two values: an element is in a set (1) or not (0). It imposes a <b>sharp boundary</b>.</li><li>In fuzzy set theory an element belongs to a set with a <b>degree of membership</b>, so a proposition is not simply true or false.</li><li>A classical paradox<ul><li>The barber of a village cuts the hair only of those who do not cut their own hair. Who cuts the barber’s hair?</li><li>Boolean logic: the statement is a contradiction.</li><li>Fuzzy logic: the barber cuts and does not cut his own hair, each to degree 0.5.</li></ul></li></ul>
+</div></section>
+<section class="slide " data-title="Example: tall men" aria-label="Example: tall men" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Fuzzy sets</p><h2>Example: tall men</h2><div class="cols "><div><div class="scrollx"><table class="doc"><thead><tr><th>Name</th><th>Height (cm)</th><th>Crisp</th><th>Fuzzy</th></tr></thead><tbody><tr><td>Rahim</td><td>208</td><td>1</td><td>1.00</td></tr><tr><td>Karim</td><td>205</td><td>1</td><td>1.00</td></tr><tr><td>Ram</td><td>198</td><td>1</td><td>0.98</td></tr><tr><td>Sam</td><td>181</td><td>1</td><td>0.82</td></tr><tr><td>Jodu</td><td>179</td><td>0</td><td>0.78</td></tr><tr><td>Modu</td><td>172</td><td>0</td><td>0.24</td></tr><tr><td>Abdul</td><td>167</td><td>0</td><td>0.15</td></tr><tr><td>Anis</td><td>158</td><td>0</td><td>0.06</td></tr><tr><td>Montu</td><td>155</td><td>0</td><td>0.01</td></tr><tr><td>Robin</td><td>152</td><td>0</td><td>0.00</td></tr></tbody></table></div></div><div><ul><li>With a crisp boundary at 180 cm, Sam (181 cm) is tall and Jodu (179 cm) is not — 2 cm decide everything.</li><li>With the fuzzy set, Sam is tall to degree 0.82 and Jodu to 0.78: almost equally tall, as common sense says.</li></ul></div></div>
+</div></section>
+<section class="slide " data-title="Crisp and fuzzy “tall”" aria-label="Crisp and fuzzy “tall”" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Interactive</p><h2>Crisp and fuzzy “tall”</h2><div data-demo="fuzzy-tall"></div>
+</div></section>
+<section class="slide " data-title="Membership functions" aria-label="Membership functions" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Fuzzy sets</p><h2>Membership functions</h2><div class="vs"><div><h4>Crisp set A of universe X</h4><ul><li>characteristic function f<sub>A</sub>(x): X → {0, 1}</li><li>f<sub>A</sub>(x) = 1 if x ∈ A</li><li>f<sub>A</sub>(x) = 0 if x ∉ A</li></ul></div><div><h4>Fuzzy set A of universe X</h4><ul><li>membership function μ<sub>A</sub>(x): X → [0, 1]</li><li>μ<sub>A</sub>(x) = 1 if x is totally in A</li><li>μ<sub>A</sub>(x) = 0 if x is not in A</li><li>0 &lt; μ<sub>A</sub>(x) &lt; 1 if x is partly in A</li></ul></div></div><ul><li>A fuzzy set is a set with <b>fuzzy boundaries</b>. Common shapes: triangular, trapezoidal, Gaussian, sigmoid.</li><li>Several fuzzy sets can cover one variable and overlap: “short”, “average”, “tall” for height.</li></ul>
+</div></section>
+<section class="slide " data-title="Linguistic variables and hedges" aria-label="Linguistic variables and hedges" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Fuzzy sets</p><h2>Linguistic variables and hedges</h2><ul><li>A <b>linguistic variable</b> takes words as values: “height is tall”, “speed is fast”, “project funding is adequate”.</li><li>Its values (tall, fast, adequate) are <b>linguistic values</b>, each defined by a fuzzy set.</li><li><b>Hedges</b> modify fuzzy sets<ul><li><b>very</b> tall: μ² (concentration: harder to be very tall)</li><li><b>somewhat / more or less</b> tall: √μ (dilation)</li><li>e.g. μ<sub>tall</sub>(Sam) = 0.82 → very tall 0.67, somewhat tall 0.91</li></ul></li></ul>
+</div></section>
+<section class="slide " data-title="Fuzzy set operations" aria-label="Fuzzy set operations" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Fuzzy sets</p><h2>Fuzzy set operations</h2><ul><li><b>Complement</b> (NOT): μ<sub>¬A</sub>(x) = 1 − μ<sub>A</sub>(x)</li><li><b>Intersection</b> (AND): μ<sub>A∩B</sub>(x) = min(μ<sub>A</sub>(x), μ<sub>B</sub>(x))</li><li><b>Union</b> (OR): μ<sub>A∪B</sub>(x) = max(μ<sub>A</sub>(x), μ<sub>B</sub>(x))</li><li>With crisp memberships (0 or 1) these reduce to ordinary NOT, AND and OR.</li></ul>
+</div></section>
+<section class="slide " data-title="Fuzzy set operations (cont.)" aria-label="Fuzzy set operations (cont.)" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Fuzzy sets</p><h2>Fuzzy set operations (cont.)</h2><div data-demo="fuzzy-ops"></div>
+</div></section>
+<section class="slide " data-title="Fuzzy rules" aria-label="Fuzzy rules" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Fuzzy rules and inference</p><h2>Fuzzy rules</h2><ul><li>A conditional statement of the form <b>IF x is A THEN y is B</b>, where x and y are linguistic variables and A and B are linguistic values defined by fuzzy sets.</li></ul><div class="vs"><div><h4>Rule 1</h4><ul><li>IF speed is fast</li><li>THEN stopping_distance is long</li></ul></div><div><h4>Rule 2</h4><ul><li>IF speed is slow</li><li>THEN stopping_distance is short</li></ul></div></div><p>Unlike a Boolean rule, a fuzzy rule fires <b>to a degree</b>: if speed is fast to degree 0.6, the conclusion “long” holds to degree 0.6.</p>
+</div></section>
+<section class="slide " data-title="Fuzzy inference" aria-label="Fuzzy inference" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Fuzzy rules and inference</p><h2>Fuzzy inference</h2><ul><li><b>Fuzzy inference</b> maps a given input to an output using the theory of fuzzy sets: the process of reasoning with fuzzy logic.</li><li>Four steps (Mamdani, 1975):</li></ul><ol><li><b>Fuzzification</b> of the input variables</li><li><b>Rule evaluation</b></li><li><b>Aggregation</b> of the rule outputs</li><li><b>Defuzzification</b></li></ol><figure class="fig" data-fig="fuzzy-pipeline"><figcaption>Mamdani-style fuzzy inference.</figcaption></figure>
+</div></section>
+<section class="slide " data-title="Example: two inputs, one output" aria-label="Example: two inputs, one output" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Fuzzy rules and inference</p><h2>Example: two inputs, one output</h2><div class="scrollx"><table class="doc"><thead><tr><th>Rule</th><th>Abstract form</th><th>Project-risk form</th></tr></thead><tbody><tr><td>1</td><td>IF x is A3 OR y is B1 THEN z is C1</td><td>IF project_funding is adequate OR project_staffing is small THEN risk is low</td></tr><tr><td>2</td><td>IF x is A2 AND y is B2 THEN z is C2</td><td>IF project_funding is marginal AND project_staffing is large THEN risk is normal</td></tr><tr><td>3</td><td>IF x is A1 THEN z is C3</td><td>IF project_funding is inadequate THEN risk is high</td></tr></tbody></table></div>
+</div></section>
+<section class="slide " data-title="Step 1: fuzzification" aria-label="Step 1: fuzzification" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Fuzzy rules and inference</p><h2>Step 1: fuzzification</h2><ul><li>The first step takes the crisp (numerical) inputs and finds the degree to which they belong to each fuzzy set.</li><li>Funding x = 35%: μ(A1, inadequate) = 0.5, μ(A2, marginal) = 0.2, μ(A3, adequate) = 0.</li><li>Staffing y = 60%: μ(B1, small) = 0.1, μ(B2, large) = 0.7.</li></ul>
+</div></section>
+<section class="slide " data-title="Step 2: rule evaluation" aria-label="Step 2: rule evaluation" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Fuzzy rules and inference</p><h2>Step 2: rule evaluation</h2><ul><li>Apply the fuzzified inputs to the antecedents of the rules: OR takes the max, AND the min.</li><li>Rule 1: IF x is A3 (0.0) OR y is B1 (0.1) THEN z is C1: μ<sub>C1</sub>(z) = max[0.0, 0.1] = <b>0.1</b></li><li>Rule 2: IF x is A2 (0.2) AND y is B2 (0.7) THEN z is C2: μ<sub>C2</sub>(z) = min[0.2, 0.7] = <b>0.2</b></li><li>Rule 3: IF x is A1 (0.5) THEN z is C3: μ<sub>C3</sub>(z) = <b>0.5</b></li><li>Each rule’s strength <b>clips</b> (cuts off) its consequent membership function at that height.</li></ul>
+</div></section>
+<section class="slide " data-title="Steps 3 and 4: aggregation and defuzzification" aria-label="Steps 3 and 4: aggregation and defuzzification" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Fuzzy rules and inference</p><h2>Steps 3 and 4: aggregation and defuzzification</h2><ul><li><b>Aggregation</b>: unify the clipped outputs of all rules into one fuzzy set (take the max at each point).</li><li><b>Defuzzification</b>: turn the aggregate fuzzy set into a single number. The most popular method is the <b>centroid</b> (centre of gravity):</li></ul><div class="formula">COG = Σ x · μ(x) / Σ μ(x)</div><p>With sample points every 10%: COG = [(0 + 10 + 20) × 0.1 + (30 + 40 + 50 + 60) × 0.2 + (70 + 80 + 90 + 100) × 0.5] / [0.1 × 3 + 0.2 × 4 + 0.5 × 4] = 209 / 3.1 = <b>67.4</b>. <b>Risk is 67.4%.</b></p>
+</div></section>
+<section class="slide " data-title="Project risk, interactive" aria-label="Project risk, interactive" tabindex="-1"><div style="zoom:0.91;" class="slide-inner">
+<p class="kicker">Interactive</p><h2>Project risk, interactive</h2><div data-demo="fuzzy-risk"></div>
+</div></section>
+<section class="slide " data-title="Fuzzy inference example: a heater" aria-label="Fuzzy inference example: a heater" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Fuzzy rules and inference</p><h2>Fuzzy inference example: a heater</h2><ul><li>Input: room temperature = 18 °C. Output: heater power (0–100%).</li><li>Fuzzy sets for temperature: Cold, Warm. Fuzzy sets for heater power: Low, High.</li><li>Rules: IF temperature is Cold THEN heater power is High; IF temperature is Warm THEN heater power is Low.</li><li><b>1. Fuzzification</b>: μ(Cold) = 0.8, μ(Warm) = 0.2 — 18 °C is 80% cold and 20% warm.</li><li><b>2. Applying rules</b>: Cold (0.8) → High (0.8); Warm (0.2) → Low (0.2).</li><li><b>3. Aggregation</b>: combine Low (0.2) and High (0.8).</li><li><b>4. Defuzzification</b> with centre values Low ≈ 20%, High ≈ 90%: (0.2 × 20 + 0.8 × 90) / (0.2 + 0.8) = 76. <b>At 18 °C, heater power = 76%.</b></li></ul>
+</div></section>
+<section class="slide " data-title="The heater, interactive" aria-label="The heater, interactive" tabindex="-1"><div style="zoom:0.94;" class="slide-inner">
+<p class="kicker">Interactive</p><h2>The heater, interactive</h2><div data-demo="fuzzy-heater"></div>
+</div></section>
+<section class="slide " data-title="Where fuzzy logic is used" aria-label="Where fuzzy logic is used" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Fuzzy rules and inference</p><h2>Where fuzzy logic is used</h2><div class="tgrid"><div class="tcard"><h4>Home appliances</h4><p>Washing machines that adjust water and time to the load; rice cookers; air conditioners.</p></div><div class="tcard"><h4>Cameras</h4><p>Autofocus and image stabilization.</p></div><div class="tcard"><h4>Vehicles</h4><p>Anti-lock brakes, automatic gearboxes; the Sendai subway in Japan (1987).</p></div><div class="tcard"><h4>Decision support</h4><p>Risk assessment, medical diagnosis and control rooms, where experts think in words.</p></div></div><ul><li>Strengths: easy to build from expert rules, robust, smooth control.</li><li>Weaknesses: membership functions and rules are designed by hand and need tuning; no learning on its own (neuro-fuzzy systems add learning).</li></ul>
+</div></section>
+<section class="slide " data-title="Worked example 1" aria-label="Worked example 1" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Worked example 1 of 3</p><h2>Worked example 1</h2><div class="ex"><div class="qq">Using the hedges “very” (μ²) and “somewhat” (√μ), how tall is Jodu (μ<sub>tall</sub> = 0.78)?</div><details class="reveal"><summary>Show the solution</summary><div class="ans"><p>Very tall: 0.78² ≈ <b>0.61</b>. Somewhat tall: √0.78 ≈ <b>0.88</b>. “Very” makes membership harder to earn; “somewhat” makes it easier.</p></div></details></div>
+</div></section>
+<section class="slide " data-title="Worked example 2" aria-label="Worked example 2" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Worked example 2 of 3</p><h2>Worked example 2</h2><div class="ex"><div class="qq">Room temperature is 24 °C, with μ(Cold) falling linearly from 1 at 15 °C to 0 at 30 °C and μ(Warm) rising the other way. Using the slides’ centres (Low 20%, High 90%), what heater power results?</div><details class="reveal"><summary>Show the solution</summary><div class="ans"><p>μ(Cold) = (30 − 24)/15 = 0.4, μ(Warm) = 0.6. Rules: High clipped at 0.4, Low at 0.6. Weighted average: (0.6 × 20 + 0.4 × 90) / (0.6 + 0.4) = (12 + 36)/1 = <b>48%</b>. Move the slider in the heater tool to 24 °C to check.</p></div></details></div>
+</div></section>
+<section class="slide " data-title="Worked example 3" aria-label="Worked example 3" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Worked example 3 of 3</p><h2>Worked example 3</h2><div class="ex"><div class="qq">In the project-risk example, what happens if funding rises to 60% (μ inadequate = 0, marginal = 0.8, adequate = 0) with staffing 60%?</div><details class="reveal"><summary>Show the solution</summary><div class="ans"><p>Rule 1: max(0, 0.1) = 0.1 (low). Rule 2: min(0.8, 0.7) = 0.7 (normal). Rule 3: 0 (high). COG = [(0 + 10 + 20) × 0.1 + (30 + 40 + 50 + 60) × 0.7] / [0.3 + 2.8] = (3 + 126)/3.1 ≈ <b>41.6%</b>: better funding, lower risk.</p></div></details></div>
+</div></section>
+<section class="slide " data-title="Practice (1 of 2)" aria-label="Practice (1 of 2)" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Practice</p><h2>Practice (1 of 2)</h2><p class="muted">Try each one on paper first, then check your answer.</p><div class="ex"><div class="qq">1. How does a fuzzy set differ from a crisp set?</div><details class="reveal"><summary>Show the answer</summary><div class="ans">A crisp set gives each element membership 0 or 1 with a sharp boundary; a fuzzy set gives a degree of membership anywhere in [0, 1].</div></details></div><div class="ex"><div class="qq">2. Is fuzzy logic a way of handling uncertainty, like probability?</div><details class="reveal"><summary>Show the answer</summary><div class="ans">No. Fuzzy logic measures degree of truth (vagueness: how tall is tall); probability measures belief that a crisp statement is true.</div></details></div><div class="ex"><div class="qq">3. Give the fuzzy definitions of NOT, AND and OR.</div><details class="reveal"><summary>Show the answer</summary><div class="ans">NOT: 1 − μ. AND: min(μ<sub>A</sub>, μ<sub>B</sub>). OR: max(μ<sub>A</sub>, μ<sub>B</sub>).</div></details></div>
+</div></section>
+<section class="slide " data-title="Practice (2 of 2)" aria-label="Practice (2 of 2)" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Practice</p><h2>Practice (2 of 2)</h2><p class="muted">Try each one on paper first, then check your answer.</p><div class="ex"><div class="qq">4. List the four steps of Mamdani fuzzy inference.</div><details class="reveal"><summary>Show the answer</summary><div class="ans">Fuzzification, rule evaluation, aggregation, defuzzification.</div></details></div><div class="ex"><div class="qq">5. If μ(A2) = 0.2 and μ(B2) = 0.7, how strongly does “IF x is A2 AND y is B2 THEN z is C2” fire?</div><details class="reveal"><summary>Show the answer</summary><div class="ans">min(0.2, 0.7) = 0.2.</div></details></div><div class="ex"><div class="qq">6. Write the centroid (COG) formula.</div><details class="reveal"><summary>Show the answer</summary><div class="ans">COG = Σ x · μ(x) / Σ μ(x) (an integral for continuous sets).</div></details></div>
+</div></section>
+<section class="slide " data-title="Quiz" aria-label="Quiz" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Check yourself</p><h2>Quiz</h2><div><div class="quiz-host" data-quiz-key="8"></div><script type="application/json" class="quiz-json">[{"q": "A degree of membership is a number in…", "o": ["{0, 1}", "[0, 1]", "[−1, 1]", "[0, 100]"], "a": 1, "w": "Fuzzy logic is multi-valued."}, {"q": "Fuzzy AND is usually computed with…", "o": ["max", "min", "product of complements", "sum"], "a": 1, "w": "OR uses max."}, {"q": "The first step of fuzzy inference is…", "o": ["defuzzification", "aggregation", "fuzzification", "rule evaluation"], "a": 2, "w": "Map crisp inputs to memberships."}, {"q": "In the slides, Jodu (179 cm) is tall with crisp membership…", "o": ["0", "0.78", "1", "0.5"], "a": 0, "w": "The crisp boundary is 180 cm; his fuzzy membership is 0.78."}, {"q": "The centroid method returns…", "o": ["the largest membership", "the centre of gravity of the aggregated set", "the first rule’s output", "a fuzzy set"], "a": 1, "w": "COG = Σ x μ(x) / Σ μ(x)."}, {"q": "The project-risk example gives a risk of…", "o": ["50%", "67.4%", "76%", "20%"], "a": 1, "w": "209 / 3.1."}, {"q": "The hedge “very” usually…", "o": ["squares the membership", "takes the square root", "adds 0.1", "negates it"], "a": 0, "w": "Concentration: μ²."}, {"q": "Fuzzy logic models…", "o": ["uncertainty about crisp facts", "degrees of truth of vague statements", "only probability", "game trees"], "a": 1, "w": "Vagueness, not likelihood."}]</script></div>
+</div></section>
+<section class="slide " data-title="Further learning" aria-label="Further learning" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Resources</p><h2>Further learning</h2><p class="muted">Free material to go deeper. Links open in a new tab.</p><div class="res-grid"><div class="res book"><small>Book</small><b>Negnevitsky, Artificial Intelligence: A Guide to Intelligent Systems, chapter 4</b><span>The fuzzy expert systems chapter these slides follow (tall men, project risk).</span></div><a class="res book" href="https://aima.cs.berkeley.edu/" target="_blank" rel="noopener noreferrer"><small>Book</small><b>AIMA section 14.7: other approaches to uncertain reasoning ↗</b><span>How fuzzy logic differs from probability.</span></a><a class="res" href="https://en.wikipedia.org/wiki/Fuzzy_logic" target="_blank" rel="noopener noreferrer"><small>Article</small><b>Fuzzy logic ↗</b><span>History, operators and applications.</span></a><a class="res" href="https://en.wikipedia.org/wiki/Fuzzy_set" target="_blank" rel="noopener noreferrer"><small>Article</small><b>Fuzzy set ↗</b><span>Membership functions and set operations.</span></a><a class="res" href="https://en.wikipedia.org/wiki/Defuzzification" target="_blank" rel="noopener noreferrer"><small>Article</small><b>Defuzzification ↗</b><span>Centroid, bisector, mean of maximum and other methods.</span></a><a class="res" href="https://pythonhosted.org/scikit-fuzzy/" target="_blank" rel="noopener noreferrer"><small>Tool</small><b>scikit-fuzzy ↗</b><span>A Python library for building fuzzy controllers like the heater.</span></a></div>
+</div></section>
+<section class="slide " data-title="Summary" aria-label="Summary" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Summary · End of Topic 8</p><h2>Summary</h2><ul class="sumlist"><li>Fuzzy logic represents vague expert knowledge with degrees of truth in [0, 1] instead of true/false.</li><li>A fuzzy set has a membership function μ(x); a crisp set’s characteristic function is only 0 or 1.</li><li>Linguistic variables take words as values; hedges such as “very” (μ²) and “somewhat” (√μ) modify them.</li><li>Fuzzy NOT, AND and OR are 1 − μ, min and max.</li><li>Mamdani inference: fuzzify the inputs, evaluate the rules (clip the consequents), aggregate with max, and defuzzify with the centroid.</li><li>Examples: project risk 67.4% (funding 35%, staffing 60%); heater power 76% at 18 °C.</li></ul><div class="nextcard"><a class="btn pri" href="09-reinforcement-learning.html">Next: Topic 9 · Markov Decision Processes and Reinforcement Learning</a><a class="btn" href="../practice.html#t8">More practice</a><a class="btn" href="../index.html">All topics</a></div>
+</div></section>
+</main>
+<footer class="deck-foot">
+  <button type="button" class="btn" id="prev">Previous</button>
+  <span class="counter" id="counter">1 / 30</span>
+  <button type="button" class="btn pri" id="next">Next</button>
+</footer>
+<aside id="slide-menu" hidden aria-label="Slide list"><div class="menu-head"><h3>Slides in this topic</h3><button type="button" id="btn-menu-close" class="menu-close" aria-label="Close slide list">&#10005;</button></div></aside>
+<noscript><p style="padding:20px">This lesson needs JavaScript for the slides and the interactive examples.</p></noscript>
+<script src="../js/core.js"></script>
+<script src="../js/diagram.js"></script>
+<script src="../js/clang.js"></script>
+<script src="../js/demos-a.js"></script>
+<script src="../js/demos-b.js"></script>
+<script src="../js/demos-c.js"></script>
+<script src="../js/figs-ai.js"></script>
+<script src="../js/art.js"></script>
+<script src="../js/quiz.js"></script>
+<script src="../js/page.js"></script>
+<script>window.AI_TOPIC = {"id": 8, "prev": "07-uncertainty.html", "next": "09-reinforcement-learning.html", "nextLabel": "Next topic"};</script>
+<script>mountPage();</script>
+<script src="../js/slides.js"></script>
+<script src="../js/annotate.js"></script>
+<script src="../js/analytics.js"
+        data-endpoint="https://analytics-proxy.ayansarkar1829.workers.dev"
+        data-project="CSE-315 Artificial Intelligence"></script>
+<script src="../js/course-events.js"></script>
+<!-- help --><script src="../js/help-data.js"></script><script src="../js/help.js"></script><script src="../js/feedback.js"></script><script src="../js/progress.js"></script><!-- /help -->
+</body>
+</html>
