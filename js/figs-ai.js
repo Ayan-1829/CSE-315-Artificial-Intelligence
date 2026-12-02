@@ -22,10 +22,11 @@ FIGS['agent-env'] = () => D.svg(560, 250, 'An agent interacts with its environme
   arrow([[230, 190], [380, 190]], { cls: 'dg-acc' }), TX(305, 178, 'actions', 'dg-s')]);
 
 function agentFig(kind) {
-  const k = [R(20, 20, 330, 300, null, { cls: 'dg-fill1' }), TX(185, 38, 'Agent', 'dg-b'), R(390, 20, 150, 300, 'Environment', { cls: 'dg-fill3' })];
-  const box = (y, t, cls) => R(170, y, 170, 34, t, { cls: cls || 'dg-fill3', tcls: 'dg-t2' });
+  /* the labels on the percept and action arrows sit in the gap between the two boxes, clear of both borders */
+  const k = [R(20, 20, 330, 300, null, { cls: 'dg-fill1' }), TX(185, 38, 'Agent', 'dg-b'), R(410, 20, 140, 300, 'Environment', { cls: 'dg-fill3' })];
+  const box = (y, t, cls) => R(162, y, 166, 34, t, { cls: cls || 'dg-fill3', tcls: 'dg-t2' });
   k.push(box(54, 'Sensors'), box(282, 'Actuators'));
-  k.push(arrow([[390, 71], [340, 71]], { cls: 'dg-acc' }), TX(365, 62, 'percepts', 'dg-s'), arrow([[340, 299], [390, 299]], { cls: 'dg-acc' }), TX(365, 290, 'actions', 'dg-s'));
+  k.push(arrow([[410, 71], [328, 71]], { cls: 'dg-acc' }), TX(380, 60, 'percepts', 'dg-s'), arrow([[328, 299], [410, 299]], { cls: 'dg-acc' }), TX(380, 288, 'actions', 'dg-s'));
   const left = (y, t) => R(32, y, 120, 40, t, { cls: 'dg-fill2', tcls: 'dg-t2' });
   let mid;
   if (kind === 'reflex') { mid = [box(118, 'What the world\nis like now', 'dg-box'), box(200, 'What action I\nshould do now', 'dg-box'), left(200, 'Condition–action\nrules')]; }
@@ -35,12 +36,12 @@ function agentFig(kind) {
       left(70, 'State'), left(118, 'How the world\nevolves'), left(166, 'What my\nactions do'), left(214, kind === 'utility' ? 'Utility' : 'Goals')].filter(Boolean);
   }
   k.push(...mid);
-  const ys = mid.filter((n) => n.querySelector('rect').getAttribute('x') === '170').map((n) => +n.querySelector('rect').getAttribute('y')).sort((a, b) => a - b);
-  let prev = 88; ys.forEach((y) => { k.push(arrow([[255, prev], [255, y]])); prev = y + 34; }); k.push(arrow([[255, prev], [255, 282]]));
-  /* the knowledge boxes on the left feed the decision boxes (AIMA figures 2.9–2.14) */
+  const ys = mid.filter((n) => n.querySelector('rect').getAttribute('x') === '162').map((n) => +n.querySelector('rect').getAttribute('y')).sort((a, b) => a - b);
+  let prev = 88; ys.forEach((y) => { k.push(arrow([[245, prev], [245, y]])); prev = y + 34; }); k.push(arrow([[245, prev], [245, 282]]));
+  /* the knowledge boxes on the left feed the decision boxes */
   const feed = { reflex: [[220, 217]], model: [[90, 135], [138, 135], [186, 135], [234, 217]],
     goal: [[90, 117], [138, 167], [186, 167], [234, 227]], utility: [[90, 117], [138, 167], [186, 167], [234, 217]] }[kind];
-  feed.forEach(([ly, my]) => k.push(arrow([[152, ly], [170, my]], { cls: 'dg-thin' })));
+  feed.forEach(([ly, my]) => k.push(arrow([[152, ly], [162, my]], { cls: 'dg-thin' })));
   return D.svg(560, 340, kind + ' agent', k);
 }
 FIGS['agent-reflex'] = () => agentFig('reflex');
@@ -48,13 +49,13 @@ FIGS['agent-model'] = () => agentFig('model');
 FIGS['agent-goal'] = () => agentFig('goal');
 FIGS['agent-utility'] = () => agentFig('utility');
 FIGS['agent-learning'] = () => D.svg(560, 320, 'A learning agent', [
-  R(20, 20, 360, 280, null, { cls: 'dg-fill1' }), R(410, 20, 130, 280, 'Environment', { cls: 'dg-fill3' }),
-  R(150, 36, 120, 38, 'Critic', { cls: 'dg-fill2' }), TX(90, 55, 'performance\nstandard', 'dg-s'), arrow([[120, 55], [150, 55]]),
-  R(40, 126, 130, 44, 'Learning\nelement', { cls: 'dg-box' }), R(220, 126, 140, 44, 'Performance\nelement', { cls: 'dg-box' }), R(40, 220, 130, 44, 'Problem\ngenerator', { cls: 'dg-box' }),
-  arrow([[190, 74], [110, 126]]), TX(122, 100, 'feedback', 'dg-s'), arrow([[170, 140], [220, 140]]), TX(195, 132, 'changes', 'dg-s'), arrow([[220, 158], [170, 158]]), TX(195, 176, 'knowledge', 'dg-s'),
-  arrow([[105, 170], [105, 220]]), TX(150, 200, 'learning goals', 'dg-s'), arrow([[170, 242], [290, 242], [290, 170]]),
-  arrow([[410, 55], [270, 55]], { cls: 'dg-acc' }), TX(340, 46, 'percepts (sensors)', 'dg-s'),
-  arrow([[360, 148], [410, 148]], { cls: 'dg-acc' }), TX(385, 186, 'actions', 'dg-s')]);
+  R(20, 20, 340, 280, null, { cls: 'dg-fill1' }), R(420, 20, 120, 280, 'Environment', { cls: 'dg-fill3' }),
+  R(150, 36, 120, 38, 'Critic', { cls: 'dg-fill2' }), TX(80, 55, 'performance\nstandard', 'dg-s'), arrow([[120, 55], [150, 55]]),
+  R(40, 126, 130, 44, 'Learning\nelement', { cls: 'dg-box' }), R(210, 126, 135, 44, 'Performance\nelement', { cls: 'dg-box' }), R(40, 220, 130, 44, 'Problem\ngenerator', { cls: 'dg-box' }),
+  arrow([[190, 74], [110, 126]]), TX(108, 92, 'feedback', 'dg-s'), arrow([[170, 140], [210, 140]]), TX(190, 122, 'changes', 'dg-s'), arrow([[210, 158], [170, 158]]), TX(190, 180, 'knowledge', 'dg-s'),
+  arrow([[105, 170], [105, 220]]), TX(150, 200, 'learning goals', 'dg-s'), arrow([[170, 242], [278, 242], [278, 170]]),
+  arrow([[420, 55], [270, 55]], { cls: 'dg-acc' }), TX(390, 44, 'percepts', 'dg-s'),
+  arrow([[345, 148], [420, 148]], { cls: 'dg-acc' }), TX(390, 137, 'actions', 'dg-s')]);
 
 FIGS['ai-timeline'] = () => {
   const ev = [[1943, 'McCulloch & Pitts:\nneurons as circuits'], [1950, 'Turing test'], [1956, 'Dartmouth:\n“Artificial Intelligence”'], [1980, 'Expert systems boom'], [1988, '“AI winter”'],
@@ -104,10 +105,12 @@ FIGS['australia'] = () => {
   AUS.vars.forEach((v) => k.push(sv('polygon', { points: AUS.shape[v], class: 'csp-reg' })));
   AUS.vars.forEach((v) => k.push(TX(AUS.at[v][0], AUS.at[v][1], v, 'dg-t')));
   const off = 420, at = { WA: [40, 150], NT: [130, 70], SA: [150, 170], Q: [240, 90], NSW: [255, 190], V: [180, 260], T: [270, 290] };
-  AUS.edges.forEach(([a, b]) => k.push(L([[off + at[a][0], at[a][1]], [off + at[b][0], at[b][1]]], { cls: 'dg-strong' })));
+  /* edges stop at the circle's rim, so they never run through the region names */
+  AUS.edges.forEach(([a, b]) => { const p = [off + at[a][0], at[a][1]], q = [off + at[b][0], at[b][1]], u = D.unit(p, q);
+    k.push(L([[p[0] + u[0] * 22, p[1] + u[1] * 22], [q[0] - u[0] * 22, q[1] - u[1] * 22]], { cls: 'dg-strong' })); });
   Object.entries(at).forEach(([v, [x, y]]) => k.push(C(off + x, y, 22, v, { cls: 'dg-fill1' })));
   k.push(TX(200, 340, 'regions', 'dg-s'), TX(off + 150, 340, 'constraint graph: an edge joins regions that must differ', 'dg-s'));
-  return D.svg(740, 350, 'Map of Australia and its constraint graph', k);
+  const svg = D.svg(740, 350, 'Map of Australia and its constraint graph', k); svg.classList.add('ai-csp'); return svg;
 };
 FIGS['ga-cycle'] = () => {
   const k = [], box = (x, y, t, cls) => k.push(R(x, y, 150, 40, t, { cls: cls || 'dg-fill3', tcls: 'dg-t2' }));
@@ -149,9 +152,9 @@ FIGS['fuzzy-pipeline'] = () => {
 FIGS['rl-loop'] = () => D.svg(480, 220, 'The reinforcement learning loop', [
   R(170, 20, 140, 50, 'Agent', { cls: 'dg-fill1' }), R(150, 150, 180, 50, 'Environment', { cls: 'dg-fill3' }),
   L([[310, 45], [400, 45], [400, 175], [330, 175]], { end: 'arrow', cls: 'dg-acc' }), TX(412, 110, 'action a', 'dg-s', 'start'),
-  L([[150, 165], [70, 165], [70, 45], [170, 45]], { end: 'arrow' }), TX(58, 100, 'state s', 'dg-s', 'end'),
+  L([[150, 165], [70, 165], [70, 45], [170, 45]], { end: 'arrow' }), TX(80, 100, 'state s', 'dg-s', 'start'),
   L([[150, 185], [40, 185], [40, 60], [170, 60]], { end: 'arrow', dash: true }), TX(28, 140, 'reward r', 'dg-s', 'end')]);
-FIGS['mdp3'] = () => D.svg(560, 260, 'The handout’s MDP', [
+FIGS['mdp3'] = () => D.svg(560, 260, 'A three-state MDP', [
   C(80, 130, 32, 'S0', { cls: 'dg-fill1' }), C(280, 130, 32, 'S1', { cls: 'dg-fill1' }), C(480, 130, 32, 'S2', { cls: 'dg-fill2' }), TX(480, 178, 'terminal', 'dg-s'),
   sv('path', { d: 'M108 114 Q180 80 252 114', class: 'dg-ln' }), D.head('arrow', [252, 114], D.unit([220, 96], [252, 114]), ''), TX(180, 82, 'L: 1.0, −1', 'dg-s'),
   sv('path', { d: 'M252 146 Q180 180 108 146', class: 'dg-ln' }), D.head('arrow', [108, 146], D.unit([140, 166], [108, 146]), ''), TX(180, 186, 'L: 0.8, −1', 'dg-s'),

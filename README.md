@@ -21,18 +21,17 @@ js/analytics.js, js/course-events.js   shared cookieless analytics (project "CSE
 
 Topics
 ------
-   1. Introduction and Intelligent Agents (midterm, Lectures 1–3, AIMA ch. 1–2, 45 slides)
-   2. Uninformed Search (midterm, Lectures 4–5, AIMA 3.1–3.4, 47 slides)
-   3. Informed Search (midterm, Lectures 6–8, AIMA 3.5–3.6, 41 slides)
-   4. Constraint Satisfaction Problems (midterm, Lectures 9–11, AIMA ch. 6, 41 slides)
-   5. Local Search (midterm, Lecture 12, AIMA 4.1, 34 slides)
-   6. Adversarial Search (final, Lectures 13–14, AIMA ch. 5, 37 slides)
-   7. Uncertainty and Probabilistic Reasoning (final, Lectures 15–17, AIMA ch. 13–15, 42 slides)
-   8. Fuzzy Logic and Fuzzy Expert Systems (final, Lectures 18–19, AIMA 14.7; Negnevitsky ch. 4, 31 slides)
-   9. Markov Decision Processes and Reinforcement Learning (final, Lectures 20–22, AIMA 17.1–17.3, ch. 21, 44 slides)
-  10. AI Ethics, Responsible AI, XAI and Alignment (final, Lectures 23–24, AIMA 26.3, 30 slides)
+   1. Introduction and Intelligent Agents (midterm, Lectures 1–3, 47 slides)
+   2. Uninformed Search (midterm, Lectures 4–5, 50 slides)
+   3. Informed Search (midterm, Lectures 6–8, 49 slides)
+   4. Constraint Satisfaction Problems (midterm, Lectures 9–11, 45 slides)
+   5. Local Search (midterm, Lecture 12, 35 slides)
+   6. Adversarial Search (final, Lectures 13–14, 36 slides)
+   7. Uncertainty and Probabilistic Reasoning (final, Lectures 15–17, 42 slides)
+   8. Fuzzy Logic and Fuzzy Expert Systems (final, Lectures 18–19, 31 slides)
+   9. Markov Decision Processes and Reinforcement Learning (final, Lectures 20–22, 46 slides)
+  10. AI Ethics, Responsible AI, XAI and Alignment (final, Lectures 23–24, 29 slides)
 
 Rebuilding
 ----------
 cd ../_build && python3 build.py ../v1      (t1.py … t10.py hold the slide content, one file per topic)
-Textbook: Russell & Norvig, Artificial Intelligence: A Modern Approach, 3rd edition (AIMA section numbers in the slides refer to it).

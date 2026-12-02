@@ -73,7 +73,7 @@ function cspSolve(P, opt) {
 DEMOS['csp'] = (root) => {
   let P = AUS, filter = root.getAttribute('data-filter') || 'none', mrv = false, lcv = false, varOrder = 'given';
   P.order = ['WA', 'Q', 'V', 'NT', 'SA', 'NSW', 'T'];
-  const pic = h('div', { class: 'ai-graph-box' }), side = h('div', { class: 'ai-side' }), note = h('p', { class: 'ai-note' });
+  const pic = h('div', { class: 'ai-graph-box' }), side = h('div', { class: 'ai-side' }), note = h('p', { class: 'ai-note' }), qhost = h('div', { class: 'pq-host' });
   let run;
   function draw(s) {
     const k = [];
@@ -102,19 +102,34 @@ DEMOS['csp'] = (root) => {
       h('div', { class: 'row tight' }, kv('assignments', s.stats.assign), kv('backtracks', s.stats.back)));
     note.textContent = s.msg;
   }
-  const ctl = stepper(1, render, { ms: 900 });
+  function quiz(i) {
+    const cur = run.steps[i], nx = run.steps[i + 1];
+    if (!nx || nx.kind === 'done') return null;
+    const un = (P.order && P.shape ? P.order : P.vars).filter((v) => !(v in cur.assign));
+    const answer = nx.kind === 'back' ? 'back' : nx.cur;
+    let pool = un.slice();
+    if (pool.length > 4) { pool = pool.slice().sort((a, b) => cur.doms[a].length - cur.doms[b].length).slice(0, 4); if (answer !== 'back' && !pool.includes(answer)) pool[3] = answer; pool = un.filter((v) => pool.includes(v)); }
+    if (answer !== 'back' && !pool.includes(answer)) pool.push(answer);
+    const opts = pool.map((v) => ({ v, l: `Work on ${v}` + (v in cur.assign ? ' (try its next colour)' : '') })).concat([{ v: 'back', l: 'Backtrack' }]);
+    if (answer !== 'back' && nx.cur in cur.assign) opts.unshift({ v: nx.cur, l: `Try another colour for ${nx.cur}` });
+    const seen = new Set(), list = opts.filter((o) => (seen.has(o.v) ? false : (seen.add(o.v), true)));
+    const a = list.findIndex((o) => o.v === answer); if (a < 0) return null;
+    const rule = mrv ? 'MRV picks the unassigned variable with the fewest colours left.' : `Without MRV, variables are taken in a fixed order: ${(P.shape ? P.order : P.vars).join(', ')}.`;
+    return Object.assign({ q: 'What does backtracking search do next?', why: (answer === 'back' ? '' : rule + ' ') + nx.msg }, shuffleQ(list.map((o) => o.l), a, 1));
+  }
+  const ctl = stepper(1, render, { ms: 900, quiz, qhost });
   function rerun() { ctl.stop(); run = cspSolve(P, { filter, mrv, lcv, varOrder }); ctl.setN(run.steps.length); ctl.go(0); }
   const fSeg = seg([{ v: 'none', l: 'Backtracking only' }, { v: 'fc', l: '+ Forward checking' }, { v: 'ac3', l: '+ Arc consistency (AC-3)' }], filter, (v) => { filter = v; rerun(); });
   const mrvSw = tsw('MRV variable ordering', false, (v) => { mrv = !!v; rerun(); }), lcvSw = tsw('LCV value ordering', false, (v) => { lcv = !!v; rerun(); });
   const pSeg = seg([{ v: 'aus', l: 'Australia' }, { v: 'rand', l: 'Random graph (16 nodes)' }], 'aus', (v) => { P = v === 'aus' ? AUS : randomCSP(16); rerun(); });
   root.append(demoBox('Backtracking search for map colouring', 'Colour each region red, green or blue so that neighbours differ. The dots under each name are its remaining domain. Without MRV, variables are taken in the order WA, Q, V, NT, SA, NSW, T (Australia) or X1, X2, … (random graph).',
-    h('div', { class: 'row' }, pSeg.el, btn('New random graph', () => { P = randomCSP(16); pSeg.set('rand', true); rerun(); })), h('div', { class: 'row' }, fSeg.el), h('div', { class: 'row' }, mrvSw.el, lcvSw.el),
-    ctl.el, h('div', { class: 'ai-split' }, pic, side), note));
+    root.getAttribute('data-fixed') ? null : h('div', { class: 'row' }, pSeg.el, btn('New random graph', () => { P = randomCSP(16); pSeg.set('rand', true); rerun(); })), root.getAttribute('data-fixed') ? null : h('div', { class: 'row' }, fSeg.el, mrvSw.el, lcvSw.el),
+    ctl.el, h('div', { class: 'ai-split' }, pic, h('div', null, qhost, side)), note));
   rerun();
 };
 
 DEMOS['ac3-arc'] = (root) => {
-  /* the arc-consistency example from the slides: WA = red, Q = green; check arcs one at a time */
+  /* arc-consistency example: WA = red, Q = green; check arcs one at a time */
   const nb = { WA: ['NT', 'SA'], NT: ['WA', 'SA', 'Q'], SA: ['WA', 'NT', 'Q', 'NSW', 'V'], Q: ['NT', 'SA', 'NSW'], NSW: ['Q', 'SA', 'V'], V: ['SA', 'NSW'], T: [] };
   const start = { WA: ['R'], NT: ['B'], SA: ['B'], Q: ['G'], NSW: ['R', 'B'], V: ['R', 'G', 'B'], T: ['R', 'G', 'B'] };
   const steps = []; const doms = JSON.parse(JSON.stringify(start));
@@ -139,7 +154,14 @@ DEMOS['ac3-arc'] = (root) => {
     if (s.arc) k.push(D.line([AUS.at[s.arc[0]], AUS.at[s.arc[1]]], { end: 'arrow', cls: 'dg-acc dg-bold' }));
     put(pic, svgEl(400, 345, 'Arc consistency on the map of Australia', k, 'ai-csp'));
     note.textContent = s.msg;
-  });
+  }, { quiz: (i) => {
+    const nx = steps[i + 1]; if (!nx || !nx.arc) return null;
+    const [x, y] = nx.arc, before = steps[i].doms[x], gone = before.filter((c) => !nx.doms[x].includes(c));
+    const opts = before.map((c) => [c]); if (gone.length > 1) opts.push(gone); opts.push([]);
+    const a = opts.findIndex((o) => o.length === gone.length && o.every((c) => gone.includes(c)));
+    return { q: `Check the arc ${x} → ${y}. ${x} has {${before.map((c) => CSP_COL[c]).join(', ')}} and ${y} has {${steps[i].doms[y].map((c) => CSP_COL[c]).join(', ')}}. What is deleted from ${x}?`,
+      why: nx.msg, ...shuffleQ(opts.map((o) => (o.length ? o.map((c) => CSP_COL[c]).join(' and ') + (o.length === before.length ? ` (${x} becomes empty)` : '') : 'Nothing')), a, 1) };
+  } });
   root.append(demoBox('Arc consistency, one deletion at a time', 'After WA = red and Q = green, forward checking leaves NT = {blue} and SA = {blue}; it has not noticed that NT and SA cannot both be blue. Arc consistency does.', ctl.el, pic, note));
   ctl.go(0);
 };
@@ -205,7 +227,7 @@ DEMOS['hill-climb'] = (root) => {
   const sideIn = numInput(0, { min: 0, max: 20, oninput: (e) => { side = Math.max(0, parseInt(e.target.value, 10) || 0); } });
   const tIn = numInput(T0, { min: 1, max: 200, oninput: (e) => { T0 = Math.max(1, +e.target.value || 30); } });
   root.append(demoBox('Hill climbing and simulated annealing', 'The height of each bar is the objective value of a state; neighbours are the states next to it. Click a bar to choose the start, then compare the methods. Try starting at 5, 30 or 62.',
-    h('div', { class: 'row' }, mSeg.el), h('div', { class: 'row' }, field('sideways moves allowed', sideIn), field('starting temperature T (annealing)', tIn), btn('Run', run, 'pri')), pic, stats, note));
+    root.getAttribute('data-fixed') ? null : h('div', { class: 'row' }, mSeg.el), h('div', { class: 'row' }, root.getAttribute('data-fixed') && method !== 'hc' && method !== 'rr' ? null : field('sideways moves allowed', sideIn), root.getAttribute('data-fixed') && method !== 'sa' ? null : field('starting temperature T (annealing)', tIn), btn('Run', run, 'pri')), pic, stats, note));
   draw(); run();
 };
 
@@ -261,7 +283,7 @@ DEMOS['ga-queens'] = (root) => {
 };
 
 DEMOS['crossover'] = (root) => {
-  /* the slides' chromosomes */
+  /* example chromosomes */
   const P1 = '1101100100110110', P2 = '1101111000011110';
   let op = 'one', a = 5, b = 10, mask = '0110011100101001';
   const out = h('div', { class: 'ai-out' });
@@ -295,8 +317,8 @@ DEMOS['crossover'] = (root) => {
 
 /* ================= Topic 6: adversarial search ================= */
 const GAME_TREES = {
-  cs188: { title: 'Minimax example (slides)', tree: [[3, 12, 8], [2, 4, 6], [14, 5, 2]] },
-  pdf: { title: 'Alpha–beta example (class handout)', tree: [[[4, 3], [6, 2]], [[2, 1], [9, 5], [3, 1]], [[5, 4], [7, 5]]] },
+  cs188: { title: 'Minimax example', tree: [[3, 12, 8], [2, 4, 6], [14, 5, 2]] },
+  pdf: { title: 'Alpha–beta example', tree: [[[4, 3], [6, 2]], [[2, 1], [9, 5], [3, 1]], [[5, 4], [7, 5]]] },
   quiz: { title: 'Practice tree', tree: [[[10, 6], [100, 8]], [[1, 2], [20, 4]]] },
   deep: { title: 'Three levels, binary', tree: [[[[8, 7], [3, 9]], [[9, 8], [2, 4]]], [[[1, 8], [8, 9]], [[9, 9], [3, 4]]]] }
 };
@@ -368,12 +390,34 @@ DEMOS['minimax'] = (root) => {
     const leaves = run.ev.slice(0, i).filter((e) => e.type === 'leaf').length;
     put(stats, kv('leaves evaluated', `${leaves} / ${L.leaves}`), kv('root value', i === run.ev.length ? run.root : '?'));
   }
-  const ctl = stepper(1, render, { ms: 700 });
+  function quiz(i) {
+    const e = run.ev[i]; if (!e) return null;
+    const byId = {}; L.nodes.forEach((n) => { byId[n.id] = n; });
+    const vals = {}; run.ev.slice(0, i).forEach((x) => { if (x.v != null) vals[x.id] = x.v; });
+    const kind = (n) => (n.max ? 'MAX' : 'MIN');
+    if (e.type === 'done') {
+      const n = byId[e.id], kv2 = n.kids.map((k) => vals[k.id]).filter((v) => v != null);
+      const opts = [...new Set(kv2)].sort((a, b) => a - b); if (opts.length < 2) return null;
+      return { q: `All children of this ${kind(n)} node (${kv2.join(', ')}) are known. What is its value?`, o: opts.map(String), a: opts.indexOf(e.v),
+        why: `${kind(n)} takes the ${n.max ? 'largest' : 'smallest'} child value: ${e.v}.` };
+    }
+    if (!ab) return null;
+    const P2 = ['Prune the remaining children', 'Look at the next child'];
+    if (e.type === 'prune') { const n = byId[e.id]; return { q: `This ${kind(n)} node’s value is now ${inf(e.v)}. What does alpha–beta do?`, o: P2, a: 0, why: e.why + '.' }; }
+    const pv = run.ev[i - 1];
+    if (e.type === 'enter' && pv && pv.type === 'update') {
+      const n = byId[pv.id];
+      return { q: `This ${kind(n)} node’s value is now ${inf(pv.v)} (α = ${inf(pv.a)}, β = ${inf(pv.b)}). What does alpha–beta do?`, o: P2, a: 1,
+        why: n.max ? `${inf(pv.v)} < β = ${inf(pv.b)}: MIN above could still choose this branch, so keep looking.` : `${inf(pv.v)} > α = ${inf(pv.a)}: MAX above could still choose this branch, so keep looking.` };
+    }
+    return null;
+  }
+  const ctl = stepper(1, render, { ms: 700, quiz });
   const tSeg = seg(Object.entries(GAME_TREES).map(([k, v]) => ({ v: k, l: v.title })), key, (v) => { key = v; setup(GAME_TREES[v].tree); });
   const aSeg = seg([{ v: 0, l: 'Minimax' }, { v: 1, l: 'Alpha–beta pruning' }], ab ? 1 : 0, (v) => { ab = !!v; setup(GAME_TREES[key].tree); });
   const leafIn = textInput('', { style: { width: '320px' }, placeholder: 'e.g. 3 12 8 | 2 4 6 | 14 5 2' });
   root.append(demoBox('Minimax and alpha–beta, step by step', 'Step through the search. Values move up the tree; with alpha–beta, dashed branches are pruned because a rational player would never let the game go there.',
-    h('div', { class: 'row' }, tSeg.el), h('div', { class: 'row' }, aSeg.el, field('your own two-level tree', leafIn), btn('Use it', () => {
+    root.getAttribute('data-fixed') ? null : h('div', { class: 'row' }, tSeg.el), root.getAttribute('data-fixed') ? null : h('div', { class: 'row' }, aSeg.el, field('your own two-level tree', leafIn), btn('Use it', () => {
       const groups = leafIn.value.split('|').map((g) => g.trim().split(/[\s,]+/).filter(Boolean).map(Number)).filter((g) => g.length && g.every(Number.isFinite));
       if (groups.length) setup(groups);
     })), ctl.el, note, stats, pic));
@@ -381,37 +425,60 @@ DEMOS['minimax'] = (root) => {
 };
 
 DEMOS['tictactoe'] = (root) => {
-  let b = Array(9).fill(''), human = 'X', ai = 'O', over = false, last = '';
+  /* modes: easy / medium (the computer sometimes skips its best move), perfect (pure minimax), two (two players on one screen) */
+  const LEVEL = { easy: { slip: 0.55, name: 'Easy' }, medium: { slip: 0.2, name: 'Medium' }, perfect: { slip: 0, name: 'Perfect' } };
+  let mode = root.getAttribute('data-level') || 'medium', b = Array(9).fill(''), turn = 'X', last = '';
+  const human = 'X', ai = 'O', other = (p) => (p === 'X' ? 'O' : 'X');
   const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
   const win = (s) => { for (const [a, c, d] of LINES) if (s[a] && s[a] === s[c] && s[a] === s[d]) return s[a]; return s.every(Boolean) ? 'draw' : null; };
   let count = 0;
-  function mm(s, turn, a, bb, prune) {
+  /* value of position s for player `me` (+1 win, 0 draw, −1 loss), `p` to move */
+  function mm(s, p, me, a, bb, prune) {
     count++;
-    const w = win(s); if (w) return w === ai ? 1 : w === human ? -1 : 0;
-    let best = turn === ai ? -2 : 2;
+    const w = win(s); if (w) return w === me ? 1 : w === 'draw' ? 0 : -1;
+    const maxing = p === me; let best = maxing ? -2 : 2;
     for (let i = 0; i < 9; i++) if (!s[i]) {
-      s[i] = turn; const v = mm(s, turn === ai ? human : ai, a, bb, prune); s[i] = '';
-      if (turn === ai) { best = Math.max(best, v); a = Math.max(a, v); } else { best = Math.min(best, v); bb = Math.min(bb, v); }
+      s[i] = p; const v = mm(s, other(p), me, a, bb, prune); s[i] = '';
+      if (maxing) { best = Math.max(best, v); a = Math.max(a, v); } else { best = Math.min(best, v); bb = Math.min(bb, v); }
       if (prune && a >= bb) break;
     }
     return best;
   }
-  const grid = h('div', { class: 'ttt' }), note = h('p', { class: 'ai-note' }), hint = tsw('Show minimax value of each move', false, () => paint());
+  /* minimax value of every empty square for the player to move */
+  function moveVals(p) { const out = {}; for (let i = 0; i < 9; i++) if (!b[i]) { const s = b.slice(); s[i] = p; out[i] = mm(s, other(p), p, -2, 2, true); } return out; }
   function aiMove() {
-    count = 0; const s = b.slice(); let best = -2, at = -1;
-    for (let i = 0; i < 9; i++) if (!s[i]) { s[i] = ai; const v = mm(s, human, -2, 2, true); s[i] = ''; if (v > best) { best = v; at = i; } }
-    const withAB = count; count = 0;
-    for (let i = 0; i < 9; i++) if (!s[i]) { s[i] = ai; mm(s, human, -2, 2, false); s[i] = ''; }
-    b[at] = ai; last = `The computer (O) searched ${count.toLocaleString()} positions with plain minimax, ${withAB.toLocaleString()} with alpha–beta. Same move.`;
+    count = 0; const vals = moveVals(ai), withAB = count, free = Object.keys(vals).map(Number);
+    const best = Math.max(...free.map((i) => vals[i])), top = free.filter((i) => vals[i] === best), worse = free.filter((i) => vals[i] < best);
+    count = 0; free.forEach((i) => { const s = b.slice(); s[i] = ai; mm(s, human, ai, -2, 2, false); });
+    const slip = worse.length && Math.random() < LEVEL[mode].slip, at = pick(slip ? worse : top);
+    b[at] = ai; turn = human;
+    last = slip ? `${LEVEL[mode].name} level: the computer (O) made a mistake and skipped its best move. Can you punish it?`
+      : `The computer (O) searched ${count.toLocaleString()} positions with plain minimax, ${withAB.toLocaleString()} with alpha–beta.`;
   }
-  function moveVals() { const out = {}; for (let i = 0; i < 9; i++) if (!b[i]) { const s = b.slice(); s[i] = human; out[i] = -mm(s, ai, -2, 2, true); } return out; }
+  function play(i) {
+    if (b[i] || win(b)) return;
+    b[i] = turn; turn = other(turn);
+    if (mode !== 'two') { last = ''; if (!win(b)) aiMove(); }
+    paint();
+  }
+  function newGame(aiFirst) { b = Array(9).fill(''); turn = 'X'; last = ''; if (aiFirst && mode !== 'two') { turn = ai; aiMove(); } paint(); }
+  const grid = h('div', { class: 'ttt' }), note = h('p', { class: 'ai-note' }), hint = tsw('Show minimax value of each move', false, () => paint());
+  const sub = h('p', { class: 'small' });
+  const mSeg = seg([{ v: 'easy', l: 'Easy' }, { v: 'medium', l: 'Medium' }, { v: 'perfect', l: 'Perfect' }, { v: 'two', l: 'Two players' }], mode, (v) => { mode = v; newGame(false); });
+  const bYou = btn('New game (you start)', () => newGame(false), 'pri'), bAi = btn('New game (computer starts)', () => newGame(true));
   function paint() {
-    const w = win(b), vals = hint.get() && !w ? moveVals() : {};
-    put(grid, ...b.map((c, i) => h('button', { type: 'button', class: 'ttt-c' + (c ? ' ' + c : ''), disabled: !!c || !!w, onclick: () => { b[i] = human; if (!win(b)) aiMove(); paint(); } },
+    const w = win(b), two = mode === 'two', vals = hint.get() && !w ? moveVals(turn) : {};
+    bYou.textContent = two ? 'New game (X starts)' : 'New game (you start)'; bAi.style.display = two ? 'none' : '';
+    sub.textContent = two ? 'Two players share the board: X and O take turns. Turn on the hint to see what minimax says about each square.'
+      : mode === 'perfect' ? 'The computer searches the whole game tree to the end, so it never loses. The best you can do is a draw.'
+        : `The computer uses minimax but sometimes picks a worse move (${mode === 'easy' ? 'often' : 'now and then'}). Spot its mistakes and win.`;
+    put(grid, ...b.map((c, i) => h('button', { type: 'button', class: 'ttt-c' + (c ? ' ' + c : ''), 'aria-label': c || 'empty square', disabled: !!c || !!w, onclick: () => play(i) },
       c || (vals[i] != null ? h('small', { class: 'ttt-v v' + (vals[i] > 0 ? 'w' : vals[i] < 0 ? 'l' : 'd') }, vals[i] > 0 ? 'win' : vals[i] < 0 ? 'lose' : 'draw') : ''))));
-    note.textContent = w ? (w === 'draw' ? 'Draw: perfect play by both sides always ends in a draw.' : w === ai ? 'O wins. Minimax never misses a forced win.' : 'You win!') + ' ' + last : last || 'You are X. Click a square.';
+    if (two) note.textContent = w ? (w === 'draw' ? 'Draw! Play again.' : `${w} wins!`) : `${turn} to move.`;
+    else note.textContent = w ? (w === 'draw' ? (mode === 'perfect' ? 'Draw: perfect play by both sides always ends in a draw.' : 'Draw.')
+      : w === ai ? (mode === 'perfect' ? 'O wins. Minimax never misses a forced win.' : 'O wins.') : 'You win!') + ' ' + last : last || 'You are X. Click a square.';
   }
-  root.append(demoBox('Tic-tac-toe against minimax', 'The computer searches the whole game tree to the end, so it never loses. With the hint on, each empty square shows what you can force from it.',
-    h('div', { class: 'row' }, btn('New game (you start)', () => { b = Array(9).fill(''); last = ''; paint(); }, 'pri'), btn('New game (computer starts)', () => { b = Array(9).fill(''); aiMove(); paint(); }), hint.el), grid, note));
+  root.append(demoBox('Tic-tac-toe against minimax', null, sub, h('div', { class: 'row' }, mSeg.el), h('div', { class: 'row' }, bYou, bAi, hint.el), grid, note));
   paint();
+  root.querySelector('.demo').gmState = () => ({ b: b.slice(), turn });
 };

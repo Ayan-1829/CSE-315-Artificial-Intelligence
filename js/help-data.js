@@ -5,7 +5,7 @@
   window.COURSE_HELP = fill({
  "en": {
   "name": "CSE 315 · Artificial Intelligence",
-  "intro": "Ten topics from intelligent agents to AI ethics, following Russell &amp; Norvig, each with algorithms you can run step by step, worked examples and a quiz.",
+  "intro": "Ten topics from intelligent agents to AI ethics, each with algorithms you can run step by step, games, worked examples and a quiz.",
   "sections": [
    {
     "h": "Inside a topic",
@@ -37,7 +37,7 @@
  },
  "bn": {
   "name": "CSE 315 · আর্টিফিশিয়াল ইন্টেলিজেন্স",
-  "intro": "ইন্টেলিজেন্ট এজেন্ট থেকে AI নৈতিকতা পর্যন্ত দশটি টপিক, Russell ও Norvig অনুসরণ করে; প্রতিটিতে ধাপে ধাপে চালানো যায় এমন অ্যালগরিদম, সমাধানসহ উদাহরণ ও কুইজ।",
+  "intro": "ইন্টেলিজেন্ট এজেন্ট থেকে AI নৈতিকতা পর্যন্ত দশটি টপিক; প্রতিটিতে ধাপে ধাপে চালানো যায় এমন অ্যালগরিদম, সমাধানসহ উদাহরণ ও কুইজ।",
   "sections": [
    {
     "h": "একটি টপিকের ভেতরে",

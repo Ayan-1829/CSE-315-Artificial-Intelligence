@@ -32,7 +32,7 @@ const TOPIC_ART = (() => {
       <circle cx="90" cy="226" r="18" class="ta-ac"/><text x="90" y="232" class="ta-s ta-on-ac">S</text>
       <circle cx="150" cy="170" r="12" class="ta-soft1"/><circle cx="214" cy="196" r="12" class="ta-soft1"/><circle cx="262" cy="120" r="12" class="ta-soft1"/>
       <circle cx="312" cy="92" r="20" class="ta-acc"/><text x="312" y="98" class="ta-s ta-on-ac">G</text>
-      <text x="236" y="190" class="ta-s">h(n)</text><text x="200" y="268" class="ta-t">f = g + h</text>`,
+      <text x="262" y="214" class="ta-s">h(n)</text><text x="200" y="268" class="ta-t">f = g + h</text>`,
     /* 4. CSP: a coloured constraint graph */
     4: `${bg}
       <path d="M130,110 L230,90 L290,170 L210,236 L120,200 Z M130,110 L210,236 M230,90 L120,200" class="ta-line"/>

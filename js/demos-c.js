@@ -45,13 +45,13 @@ DEMOS['bayes'] = (root) => {
       pb > 1 || post > 1 ? h('p', { class: 'bad' }, 'These numbers are inconsistent: a probability came out above 1.') : null);
   }
   function numIn(key) { return numInput(p[key], { min: 0, max: 1, step: 0.01, oninput: (e) => { p[key] = Math.max(0, Math.min(1, +e.target.value)); paint(); } }); }
-  const sSeg = seg([{ v: 'rain', l: 'Clouds and rain (slides)' }, { v: 'test', l: 'Medical test' }], root.getAttribute('data-preset') || 'rain', (v) => { p = Object.assign({}, presets[v]); paint(); });
+  const sSeg = seg([{ v: 'rain', l: 'Clouds and rain' }, { v: 'test', l: 'Medical test' }], root.getAttribute('data-preset') || 'rain', (v) => { p = Object.assign({}, presets[v]); paint(); });
   root.append(demoBox('Bayes’ rule calculator', 'Turn P(visible effect | hidden cause) into P(hidden cause | visible effect).', h('div', { class: 'row' }, sSeg.el), ins, out));
   paint();
 };
 
 DEMOS['joint'] = (root) => {
-  /* the slides' joint distribution of C (clouds in the morning) and R (rain in the afternoon) */
+  /* joint distribution of C (clouds in the morning) and R (rain in the afternoon) */
   const J = { 'c,r': 0.08, 'c,¬r': 0.32, '¬c,r': 0.02, '¬c,¬r': 0.58 };
   let q = 'C', given = 'r';
   const out = h('div', { class: 'ai-out' });
@@ -202,12 +202,12 @@ DEMOS['markov'] = (root) => {
     field('days ahead', numInput(n, { min: 1, max: 30, oninput: (e) => { n = Math.max(1, Math.min(30, +e.target.value || 1)); paint(); } })),
     field('sequence (S/R)', textInput(seq, { style: { width: '120px' }, oninput: (e) => { seq = e.target.value; paint(); } }))];
   ins.append(...mk());
-  root.append(demoBox('A Markov chain for the weather', 'The transition model from the slides: sunny stays sunny with 0.8, rainy turns sunny with 0.3. Predict the distribution for later days, or the probability of a whole sequence.', ins, out, seqOut));
+  root.append(demoBox('A Markov chain for the weather', 'The transition model: sunny stays sunny with 0.8, rainy turns sunny with 0.3. Predict the distribution for later days, or the probability of a whole sequence.', ins, out, seqOut));
   paint();
 };
 
 DEMOS['hmm'] = (root) => {
-  /* the class handout's HMM: hidden Rainy/Sunny, observed Umbrella/No umbrella */
+  /* HMM: hidden Rainy/Sunny, observed Umbrella/No umbrella */
   const S = ['Rainy', 'Sunny'], pi = [0.6, 0.4], T = [[0.7, 0.3], [0.4, 0.6]], E = { U: [0.8, 0.2], N: [0.2, 0.8] };
   let obs = 'UNU';
   const out = h('div', { class: 'ai-out' });
@@ -227,7 +227,7 @@ DEMOS['hmm'] = (root) => {
     for (let t = back.length - 1; t >= 0; t--) { last = back[t][last]; path.unshift(last); }
     put(out, tableEl(['Day', 'Observed', 'Filtering P(Rainy | e₁..ₜ)', 'Viterbi best score: Rainy', 'Viterbi best score: Sunny'], o.map((x, t) => [String(t + 1), x === 'U' ? 'umbrella' : 'no umbrella', fx(fr[t][0], 4), fx(vr[t][0], 5), fx(vr[t][1], 5)])),
       h('p', null, h('b', null, 'Most likely weather sequence (Viterbi): '), path.map((s) => S[s]).join(' → '), ` with probability ${fx(Math.max(...v), 6)}.`),
-      o.join('') === 'UNU' ? h('p', { class: 'small' }, 'Handout check: P(Q = Rainy, Sunny, Rainy and O = U, N, U) = (0.6 × 0.8) × (0.3 × 0.8) × (0.4 × 0.8) = 0.48 × 0.24 × 0.32 = 0.036864.') : null);
+      o.join('') === 'UNU' ? h('p', { class: 'small' }, 'Check: P(Q = Rainy, Sunny, Rainy and O = U, N, U) = (0.6 × 0.8) × (0.3 × 0.8) × (0.4 × 0.8) = 0.48 × 0.24 × 0.32 = 0.036864.') : null);
   }
   root.append(demoBox('Hidden Markov model: umbrella world', 'Hidden: Rainy or Sunny. Observed: whether the person carries an umbrella. Initial P(Rainy) = 0.6; Rainy stays Rainy with 0.7, Sunny turns Rainy with 0.4; P(umbrella | Rainy) = 0.8, P(umbrella | Sunny) = 0.2.',
     h('div', { class: 'row' }, field('observations (U = umbrella, N = none)', textInput(obs, { style: { width: '180px' }, oninput: (e) => { obs = e.target.value; paint(); } }))), out));
@@ -237,21 +237,24 @@ DEMOS['hmm'] = (root) => {
 /* ================= Topic 8: fuzzy logic ================= */
 function fuzzyChart(W, Hh, xmin, xmax, sets, opts) {
   opts = opts || {};
-  const X = (x) => 40 + ((x - xmin) / (xmax - xmin)) * (W - 60), Y = (m) => Hh - 26 - m * (Hh - 50), k = [];
+  const legend = sets.filter((s) => s.label && s.label.length > 5), top = legend.length ? 22 : 0;
+  Hh += top;
+  const X = (x) => 40 + ((x - xmin) / (xmax - xmin)) * (W - 60), Y = (m) => Hh - 26 - m * (Hh - 50 - top), k = [];
+  let lx = 44; legend.forEach((s) => { const i = sets.indexOf(s); k.push(D.line([[lx, 11], [lx + 18, 11]], { cls: 'fz-line f' + i + (s.dash ? ' dash' : '') }), D.T(lx + 24, 11, s.label, 'dg-s fz-lab f' + i, 'start')); lx += 34 + s.label.length * 6.6; });
   k.push(D.line([[40, Y(0)], [W - 20, Y(0)]], { cls: 'dg-thin' }), D.line([[40, Y(0)], [40, Y(1)]], { cls: 'dg-thin' }), D.T(34, Y(1), '1', 'dg-s', 'end'), D.T(34, Y(0), '0', 'dg-s', 'end'));
   for (let t = 0; t <= 4; t++) { const x = xmin + (t / 4) * (xmax - xmin); k.push(D.T(X(x), Hh - 10, String(Math.round(x)), 'dg-s')); }
   sets.forEach((s, i) => {
     const pts = []; for (let j = 0; j <= 120; j++) { const x = xmin + (j / 120) * (xmax - xmin); pts.push([X(x), Y(s.f(x))]); }
     if (s.fill) k.push(sv('path', { d: 'M' + X(xmin) + ' ' + Y(0) + ' ' + pts.map((p) => 'L' + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ') + ` L${X(xmax)} ${Y(0)} Z`, class: 'fz-fill f' + i }));
     k.push(sv('path', { d: 'M' + pts.map((p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L'), class: 'fz-line f' + i + (s.dash ? ' dash' : '') }));
-    if (s.label) k.push(D.T(X(s.lx), Y(s.f(s.lx)) - 10, s.label, 'dg-s fz-lab f' + i));
+    if (s.label && s.label.length <= 5) k.push(D.T(X(s.lx), Y(s.f(s.lx)) - 10, s.label, 'dg-s fz-lab f' + i));
   });
   if (opts.mark != null) k.push(D.line([[X(opts.mark), Y(0)], [X(opts.mark), Y(1.04)]], { cls: 'dg-acc' }), D.T(X(opts.mark), Y(1.08), opts.markLabel || String(opts.mark), 'dg-t'));
   return svgEl(W, Hh, opts.title || 'Membership functions', k, 'ai-fz');
 }
 const lerp = (pts) => (x) => { if (x <= pts[0][0]) return pts[0][1]; for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) { const [a, fa] = pts[i - 1], [b, fb] = pts[i]; return fa + (fb - fa) * (x - a) / (b - a); } return pts[pts.length - 1][1]; };
 DEMOS['fuzzy-tall'] = (root) => {
-  /* the slides' table of "tall men": crisp (>= 180 cm) and fuzzy degrees, joined by straight lines */
+  /* table of "tall men": crisp (>= 180 cm) and fuzzy degrees, joined by straight lines */
   const tbl = [[152, 0], [155, 0.01], [158, 0.06], [167, 0.15], [172, 0.24], [179, 0.78], [181, 0.82], [198, 0.98], [205, 1], [208, 1]];
   const fz = lerp(tbl), crisp = (x) => (x >= 180 ? 1 : 0);
   let hgt = 179;
@@ -278,7 +281,7 @@ DEMOS['fuzzy-ops'] = (root) => {
   paint();
 };
 DEMOS['fuzzy-heater'] = (root) => {
-  /* slides: cold(18) = 0.8, warm(18) = 0.2; centres Low = 20 %, High = 90 % → 76 % */
+  /* cold(18) = 0.8, warm(18) = 0.2; centres Low = 20 %, High = 90 % → 76 % */
   const cold = lerp([[15, 1], [30, 0]]), warm = lerp([[15, 0], [30, 1]]);
   const low = lerp([[0, 0], [10, 1], [30, 1], [45, 0]]), high = lerp([[60, 0], [80, 1], [100, 1]]);
   let t = 18;
@@ -294,7 +297,7 @@ DEMOS['fuzzy-heater'] = (root) => {
       h('li', null, h('b', null, 'Fuzzification: '), `μ(Cold) = ${fx(c, 2)}, μ(Warm) = ${fx(w, 2)}.`),
       h('li', null, h('b', null, 'Rule evaluation: '), `IF Cold THEN High → High clipped at ${fx(c, 2)}; IF Warm THEN Low → Low clipped at ${fx(w, 2)}.`),
       h('li', null, h('b', null, 'Aggregation: '), 'the clipped shapes are joined with max (shaded).'),
-      h('li', null, h('b', null, 'Defuzzification: '), `weighted average of the centres (slides) = (${fx(w, 2)} × 20 + ${fx(c, 2)} × 90) / (${fx(w, 2)} + ${fx(c, 2)}) = `, h('b', null, fx(wavg, 1) + ' %'), `; centroid of the shaded area = ${fx(centroid, 1)} %.`)));
+      h('li', null, h('b', null, 'Defuzzification: '), `weighted average of the centres = (${fx(w, 2)} × 20 + ${fx(c, 2)} × 90) / (${fx(w, 2)} + ${fx(c, 2)}) = `, h('b', null, fx(wavg, 1) + ' %'), `; centroid of the shaded area = ${fx(centroid, 1)} %.`)));
   }
   root.append(demoBox('A fuzzy heater controller', 'Two rules: IF temperature is Cold THEN power is High; IF temperature is Warm THEN power is Low. Move the temperature and follow the four steps of Mamdani inference.',
     h('input', { type: 'range', min: 0, max: 40, value: t, class: 'ai-range', oninput: (e) => { t = +e.target.value; paint(); } }), h('div', { class: 'ai-split' }, inPic, outPic), steps));
@@ -318,16 +321,16 @@ DEMOS['fuzzy-risk'] = (root) => {
       ['2', `funding marginal (${fx(A2, 2)}) AND staffing large (${fx(B2, 2)})`, `min = ${fx(c2, 2)}`, 'risk normal'],
       ['3', `funding inadequate (${fx(A1, 2)})`, fx(c3, 2), 'risk high']]),
       h('div', { class: 'formula' }, `COG = Σ x·μ(x) / Σ μ(x) over x = 0, 10, …, 100 = ${fx(num, 1)} / ${fx(den, 2)} = ${fx(cog, 1)} %`),
-      h('p', null, h('b', null, `Risk ≈ ${fx(cog, 1)} %`), fund === 35 && staff === 60 ? ' — the 67.4 % from the slides.' : ''));
+      h('p', null, h('b', null, `Risk ≈ ${fx(cog, 1)} %`), fund === 35 && staff === 60 ? ' — the 67.4 % of the worked example.' : ''));
   }
-  root.append(demoBox('Two inputs, three rules: project risk', 'The slides’ example. Funding 35 % and staffing 60 % give A1 = 0.5, A2 = 0.2, B1 = 0.1, B2 = 0.7. Change the inputs to see every step update.',
+  root.append(demoBox('Two inputs, three rules: project risk', 'A worked example. Funding 35 % and staffing 60 % give A1 = 0.5, A2 = 0.2, B1 = 0.1, B2 = 0.7. Change the inputs to see every step update.',
     h('div', { class: 'row' }, field('funding %', h('input', { type: 'range', min: 0, max: 100, value: fund, class: 'ai-range', oninput: (e) => { fund = +e.target.value; paint(); } })),
       field('staffing %', h('input', { type: 'range', min: 0, max: 100, value: staff, class: 'ai-range', oninput: (e) => { staff = +e.target.value; paint(); } }))), pics, out));
   paint();
 };
 
 /* ================= Topic 9: MDPs and reinforcement learning ================= */
-const MDP3 = {   /* the class handout's MDP: S2 is terminal, γ = 0.9 */
+const MDP3 = {   /* MDP: S2 is terminal, γ = 0.9 */
   S: ['S0', 'S1'], A: ['L', 'R'], g: 0.9,
   T: { S0: { L: [['S1', 1, -1]], R: [['S2', 1, 10]] }, S1: { L: [['S0', 0.8, -1], ['S2', 0.2, 5]], R: [['S1', 0.1, -2], ['S2', 0.9, 8]] } }
 };
@@ -362,16 +365,16 @@ DEMOS['mdp3'] = (root) => {
         q[s][a] = old + 0.1 * (r + 0.9 * nxt - old);
         rows.push([String(i + 1), `(${s}, ${a === 'L' ? 'Left' : 'Right'}, ${r}, ${s2})`, `${fx(old, 4)} + 0.1 × (${r} + 0.9 × ${fx(nxt, 4)} − ${fx(old, 4)}) = ${fx(q[s][a], 4)}`, `${fx(q.S0.L, 3)} / ${fx(q.S0.R, 3)}`, `${fx(q.S1.L, 3)} / ${fx(q.S1.R, 3)}`]);
       });
-      out.append(tableEl(['#', 'Experience (s, a, r, s′)', 'Update of Q(s, a)', 'Q(S0, L / R)', 'Q(S1, L / R)'], rows), h('p', { class: 'small' }, 'α = 0.1, γ = 0.9, all Q start at 0. The first three rows are the handout’s experiences; S2 is terminal, so max Q(S2, ·) = 0.'));
+      out.append(tableEl(['#', 'Experience (s, a, r, s′)', 'Update of Q(s, a)', 'Q(S0, L / R)', 'Q(S1, L / R)'], rows), h('p', { class: 'small' }, 'α = 0.1, γ = 0.9, all Q start at 0. The first three rows are the worked example’s experiences; S2 is terminal, so max Q(S2, ·) = 0.'));
     }
   }
-  root.append(demoBox('The handout’s three-state MDP', 'From S0: Left → S1 (−1), Right → S2 (+10). From S1: Left → S0 with 0.8 (−1) or S2 with 0.2 (+5); Right → S1 with 0.1 (−2) or S2 with 0.9 (+8). γ = 0.9.',
+  root.append(demoBox('A three-state MDP', 'From S0: Left → S1 (−1), Right → S2 (+10). From S1: Left → S0 with 0.8 (−1) or S2 with 0.2 (+5); Right → S1 with 0.1 (−2) or S2 with 0.9 (+8). γ = 0.9.',
     h('div', { class: 'row' }, seg([{ v: 'pe', l: 'Policy evaluation' }, { v: 'vi', l: 'Value iteration' }, { v: 'ql', l: 'Q-learning updates' }], mode, (v) => { mode = v; paint(); }).el), out));
   paint();
 };
 
 DEMOS['gridworld'] = (root) => {
-  /* AIMA figure 17.1: 4 × 3 grid, wall at (2,2), +1 at (4,3), −1 at (4,2); noise 0.2 */
+  /* 4 × 3 grid, wall at (2,2), +1 at (4,3), −1 at (4,2); noise 0.2 */
   const W = 4, H = 3, wall = '1,1', term = { '3,0': 1, '3,1': -1 };   /* x, y with y = 0 at the top */
   let gamma = 0.9, living = 0, noise = 0.2, mode = root.getAttribute('data-mode') || 'vi', k = 0, V, Qt, eps = 0.2, alpha = 0.5, episodes = 0, timer = null;
   const ACT = { N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] }, ARROW = { N: '↑', E: '→', S: '↓', W: '←' };
@@ -425,12 +428,12 @@ DEMOS['gridworld'] = (root) => {
     field('noise', numInput(noise, { min: 0, max: 0.8, step: 0.05, oninput: (e) => { noise = Math.max(0, Math.min(0.8, +e.target.value)); reset(); paint(); } })));
   const mSeg = seg([{ v: 'vi', l: 'Value iteration (model known)' }, { v: 'ql', l: 'Q-learning (model unknown)' }], mode, (v) => { mode = v; reset(); controls(); paint(); });
   root.append(demoBox('Gridworld', 'An action moves in the intended direction with probability 1 − noise and to each side otherwise; bumping into the wall or edge means staying put. Each cell shows its value and the best action.',
-    h('div', { class: 'row' }, mSeg.el), params, kids, grid, stats));
+    root.getAttribute('data-fixed') ? null : h('div', { class: 'row' }, mSeg.el), params, kids, grid, stats));
   reset(); controls(); paint();
 };
 
 DEMOS['td'] = (root) => {
-  /* slides: γ = 1, α = 1/2; V(D) = 8. Observed B, east, C, −2 then C, east, D, −2 */
+  /* γ = 1, α = 1/2; V(D) = 8. Observed B, east, C, −2 then C, east, D, −2 */
   const steps = [
     { V: { A: 0, B: 0, C: 0, D: 8, E: 0 }, msg: 'Start: every value is 0 except V(D) = 8.' },
     { V: { A: 0, B: -1, C: 0, D: 8, E: 0 }, msg: 'Transition (B, east, C, −2). Sample = −2 + 1 × V(C) = −2. V(B) ← (1 − ½) × 0 + ½ × (−2) = −1.', hl: 'B' },
@@ -463,9 +466,13 @@ DEMOS['bandit'] = (root) => {
   }
   function paint() {
     runs = [['ε = 0 (never explore)', simulate(0, 1000)], [`ε = ${eps} (random exploration)`, simulate(eps, 1000)], ['ε = 0.5', simulate(0.5, 1000)], ['exploration function (optimism)', simulate(0, 1000, true)]];
-    const W = 520, Hh = 210, mx = Math.max(1, ...runs.map((r) => r[1].regret)), X = (i) => 40 + i * (W - 60) / 99, Y = (v) => Hh - 24 - v / mx * (Hh - 40);
-    const k = [D.line([[40, Y(0)], [W - 20, Y(0)]], { cls: 'dg-thin' }), D.T(W / 2, Hh - 6, 'pulls (0 → 1000)', 'dg-s'), D.T(36, Y(mx), fx(mx, 0), 'dg-s', 'end')];
-    runs.forEach(([n, r], i) => { k.push(sv('path', { d: 'M' + r.curve.map((v, j) => X(j).toFixed(1) + ' ' + Y(v).toFixed(1)).join(' L'), class: 'fz-line f' + i })); k.push(D.T(W - 18, Y(r.regret), n, 'dg-s fz-lab f' + i, 'end')); });
+    const W = 720, Hh = 210, mx = Math.max(1, ...runs.map((r) => r[1].regret)), X = (i) => 40 + i * (W - 280) / 99, Y = (v) => Hh - 24 - v / mx * (Hh - 40);
+    const k = [D.line([[40, Y(0)], [W - 240, Y(0)]], { cls: 'dg-thin' }), D.T((W - 200) / 2, Hh - 6, 'pulls (0 → 1000)', 'dg-s'), D.T(36, Y(mx), fx(mx, 0), 'dg-s', 'end')];
+    /* end labels: keep at least 15 px between them so close curves do not print on top of each other */
+    const ly = runs.map(([, r], i) => ({ i, y: Y(r.regret) })).sort((a, b) => a.y - b.y);
+    ly.forEach((o, j) => { if (j) o.y = Math.max(o.y, ly[j - 1].y + 15); });
+    const over = ly.length ? ly[ly.length - 1].y - (Hh - 30) : 0; if (over > 0) ly.forEach((o) => { o.y -= over; });
+    runs.forEach(([n, r], i) => { k.push(sv('path', { d: 'M' + r.curve.map((v, j) => X(j).toFixed(1) + ' ' + Y(v).toFixed(1)).join(' L'), class: 'fz-line f' + i })); k.push(D.T(W - 232, ly.find((o) => o.i === i).y, n, 'dg-s fz-lab f' + i, 'start')); });
     put(pic, svgEl(W, Hh, 'Total regret', k, 'ai-fz'));
     put(stats, ...runs.map(([n, r]) => kv(n, `regret ${fx(r.regret, 0)}, best arm ${fx(100 * r.cnt[2] / 1000, 0)}%`)));
   }
@@ -496,7 +503,7 @@ DEMOS['fairness'] = (root) => {
   root.append(demoBox('Checking a loan model for bias', 'Each group has 100 applicants. Change the counts and watch the fairness measures.', ins, out));
   paint();
 };
-DEMOS['ethics-sort'] = (root) => scoreGame(root, 'Which principle is at stake?', 'The four principles from the slides: fairness, transparency, accountability and privacy.', [
+DEMOS['ethics-sort'] = (root) => scoreGame(root, 'Which principle is at stake?', 'Four principles: fairness, transparency, accountability and privacy.', [
   { t: 'A hiring model trained on past hires ranks women lower for engineering jobs.', a: 'fair', w: 'Biased training data leads to unequal treatment.' },
   { t: 'A bank cannot tell a customer why the model refused the loan.', a: 'trans', w: 'People affected should be able to know the “why”.' },
   { t: 'A self-driving car crashes and the maker, the software vendor and the owner each blame the others.', a: 'acc', w: 'Someone must own the outcome, with audit trails and governance.' },
@@ -506,7 +513,7 @@ DEMOS['ethics-sort'] = (root) => scoreGame(root, 'Which principle is at stake?',
   { t: 'A hospital adopts an AI triage tool but no one is assigned to review its mistakes.', a: 'acc', w: 'Human oversight and clear responsibility are missing.' },
   { t: 'A credit model is a deep network nobody can interpret; regulators ask for reasons.', a: 'trans', w: 'Explainable AI (for example SHAP or LIME) can help.' }],
   [{ v: 'fair', l: 'Fairness' }, { v: 'trans', l: 'Transparency' }, { v: 'acc', l: 'Accountability' }, { v: 'priv', l: 'Privacy' }]);
-DEMOS['alignment-sort'] = (root) => scoreGame(root, 'Alignment: what went wrong, and at which level?', 'The three levels from the slides.', [
+DEMOS['alignment-sort'] = (root) => scoreGame(root, 'Alignment: what went wrong, and at which level?', 'Three levels at which alignment can fail.', [
   { t: 'Told to “remove all dirt”, a cleaning robot throws away the furniture too.', a: 'goal', w: 'The written goal misses what the designers obviously wanted.' },
   { t: 'A chatbot gives a confident, made-up answer instead of saying it does not know.', a: 'intent', w: 'The designers intended truthful, safe answers.' },
   { t: 'A recommender maximizes watch time and learns to promote outrage.', a: 'value', w: 'Watch time is a proxy; human well-being is the value that matters.' },

@@ -55,7 +55,7 @@
 <section class="slide title-slide" data-title="Informed Search" aria-label="Informed Search" tabindex="-1"><div class="slide-inner">
 <span class="topic-art" data-art="3" aria-hidden="true"></span>
 <span class="badge big">3</span>
-<p class="kicker">Topic 3 · Midterm syllabus · Lectures 6–8 · AIMA 3.5–3.6</p>
+<p class="kicker">Topic 3 · Midterm syllabus · Lectures 6–8</p>
 <h1>Informed Search</h1>
 <p class="lead">Heuristics, greedy best-first search and A*, when A* should stop, admissible heuristics and the optimality proof, relaxed problems and dominance (8-puzzle), graph search and consistent heuristics.</p>
 <div class="row"><a class="btn pri" href="#s=2">Start</a><a class="btn" href="../index.html">All topics</a></div>
@@ -64,10 +64,13 @@
 <p class="kicker">Before we start</p><h2>Why this matters</h2><div class="hook"><p class="q">Ask a lost driver for directions and they search every street outward from where they stand. Ask a pigeon and it simply flies toward home — sometimes straight into a mountain. A good navigator does both: counts the distance already driven and estimates what is left.</p><p>A <b>heuristic</b> estimates the cost to the goal. Greedy search follows the estimate alone; <b>A*</b> adds the cost so far, and with a heuristic that never overestimates it still finds the cheapest route — much faster than searching blindly.</p><p>This topic covers heuristics, greedy search, A* and the conditions (admissible, consistent) that make A* optimal.</p></div>
 </div></section>
 <section class="slide " data-title="Outline" aria-label="Outline" tabindex="-1"><div class="slide-inner">
-<p class="kicker">Topic 3 · Lectures 6–8</p><h2>Outline</h2><p class="muted">Select a topic to jump to the slide that explains it.</p><ol class="outline-list"><li><a href="#s=4">Recap</a></li><li><a href="#s=7">Heuristics</a></li><li><a href="#s=8">Greedy search</a></li><li><a href="#s=10">A* search</a></li><li><a href="#s=13">Admissibility</a></li><li><a href="#s=20">Creating heuristics</a></li><li><a href="#s=25">Graph search</a></li><li><a href="#s=30">Summary</a></li></ol>
+<p class="kicker">Topic 3 · Lectures 6–8</p><h2>Outline</h2><p class="muted">Select a topic to jump to the slide that explains it.</p><ol class="outline-list"><li><a href="#s=4">Recap</a></li><li><a href="#s=8">Heuristics</a></li><li><a href="#s=9">Greedy search</a></li><li><a href="#s=11">A* search</a></li><li><a href="#s=14">Admissibility</a></li><li><a href="#s=21">Creating heuristics</a></li><li><a href="#s=27">Graph search</a></li><li><a href="#s=32">Summary</a></li><li><a href="#s=33">Compare them all</a></li></ol>
 </div></section>
 <section class="slide " data-title="Recap: search" aria-label="Recap: search" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Recap</p><h2>Recap: search</h2><div class="vs"><div><h4>Search problem</h4><ul><li>States (configurations of the world)</li><li>Actions and costs</li><li>Successor function (world dynamics)</li><li>Start state and goal test</li></ul></div><div><h4>Search tree and algorithm</h4><ul><li>Nodes represent plans for reaching states; plans have costs (sum of action costs)</li><li>The algorithm systematically builds a search tree and chooses an ordering of the fringe (unexplored nodes)</li><li><b>Optimal</b>: finds least-cost plans</li></ul></div></div>
+</div></section>
+<section class="slide " data-title="Play: flip the pancakes" aria-label="Play: flip the pancakes" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Play first</p><h2>Play: flip the pancakes</h2><div data-demo="pancakes"></div>
 </div></section>
 <section class="slide " data-title="Example: the pancake problem" aria-label="Example: the pancake problem" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Recap</p><h2>Example: the pancake problem</h2><ul><li>A stack of pancakes of different sizes; the only action is to slide a spatula under one pancake and <b>flip</b> everything above it.</li><li>Goal: largest at the bottom, smallest on top.</li><li><b>Cost</b>: the number of pancakes flipped.</li><li>Path to the goal in the lecture: flip four, then flip three — total cost 7.</li></ul><figure class="fig" data-fig="pancake"><figcaption>Each flip reverses the top k pancakes; it costs k.</figcaption></figure>
@@ -79,31 +82,37 @@
 <p class="kicker">Recap</p><h2>Uniform cost search, again (cont.)</h2><figure class="fig" data-fig="contours"><figcaption>UCS contours are circles around the start; informed search bends them toward the goal.</figcaption></figure>
 </div></section>
 <section class="slide " data-title="Search heuristics" aria-label="Search heuristics" tabindex="-1"><div class="slide-inner">
-<p class="kicker">Heuristics</p><h2>Search heuristics</h2><ul><li>A <b>heuristic</b> is<ul><li>a function that <b>estimates</b> how close a state is to a goal</li><li>designed for a particular search problem</li></ul></li><li>Examples for pathing: <b>Manhattan distance</b> |x₁ − x₂| + |y₁ − y₂|, <b>Euclidean</b> (straight-line) distance.</li><li>Romania: h<sub>SLD</sub>(n) = straight-line distance from n to Bucharest (Arad 366, Sibiu 253, Fagaras 176, Pitesti 100, Bucharest 0).</li><li>Pancakes: the number of the largest pancake that is still out of place.<span class="bookref">AIMA 3.5</span></li></ul>
+<p class="kicker">Heuristics</p><h2>Search heuristics</h2><ul><li>A <b>heuristic</b> is<ul><li>a function that <b>estimates</b> how close a state is to a goal</li><li>designed for a particular search problem</li></ul></li><li>Examples for pathing: <b>Manhattan distance</b> |x₁ − x₂| + |y₁ − y₂|, <b>Euclidean</b> (straight-line) distance.</li><li>Romania: h<sub>SLD</sub>(n) = straight-line distance from n to Bucharest (Arad 366, Sibiu 253, Fagaras 176, Pitesti 100, Bucharest 0).</li><li>Pancakes: the number of the largest pancake that is still out of place.</li></ul>
 </div></section>
 <section class="slide " data-title="Greedy search" aria-label="Greedy search" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Greedy search</p><h2>Greedy search</h2><ul><li>Strategy: expand the node that <b>seems</b> closest to a goal: lowest h(n).</li><li>A common case: best-first takes you straight to the (wrong) goal.</li><li>Worst case: like a badly-guided DFS.</li><li>On Romania, greedy finds Arad → Sibiu → Fagaras → Bucharest (450 km) after expanding only 4 nodes — fast, but not the cheapest route (418 km).</li></ul>
 </div></section>
-<section class="slide " data-title="Greedy search (cont.)" aria-label="Greedy search (cont.)" tabindex="-1"><div style="zoom:0.91;" class="slide-inner">
-<p class="kicker">Greedy search</p><h2>Greedy search (cont.)</h2><div data-demo="search" data-graph="romania" data-algo="greedy" data-algos="ucs,greedy,astar"></div>
+<section class="slide " data-title="Greedy search (cont.)" aria-label="Greedy search (cont.)" tabindex="-1"><div style="zoom:0.98;" class="slide-inner">
+<p class="kicker">Greedy search</p><h2>Greedy search (cont.)</h2><div data-demo="search" data-graph="romania" data-algo="greedy" data-algos="greedy"></div>
 </div></section>
 <section class="slide " data-title="Greedy on a grid" aria-label="Greedy on a grid" tabindex="-1"><div class="slide-inner">
-<p class="kicker">Interactive</p><h2>Greedy on a grid</h2><p>Greedy rushes toward the goal and can walk into a dead end; compare with UCS and A*.</p><div data-demo="grid-search" data-algo="greedy" data-preset="trap"></div>
+<p class="kicker">Interactive</p><h2>Greedy on a grid</h2><p>Greedy rushes toward the goal and can walk into a dead end; compare with UCS and A*.</p><div data-demo="grid-search" data-algo="greedy" data-preset="trap" data-algos="greedy"></div>
 </div></section>
 <section class="slide " data-title="A*: combining UCS and greedy" aria-label="A*: combining UCS and greedy" tabindex="-1"><div class="slide-inner">
 <p class="kicker">A* search</p><h2>A*: combining UCS and greedy</h2><ul><li>Uniform cost orders by path cost, or <b>backward cost g(n)</b>.</li><li>Greedy orders by goal proximity, or <b>forward cost h(n)</b>.</li><li>A* search orders by the sum: <b>f(n) = g(n) + h(n)</b>.</li><li>In the example: S (g 0, h 6) → a (g 1, h 5) → d (g 4, h 2) → G (g 6, h 0). The detour through e (g 9) is never worth it.</li></ul>
 </div></section>
 <section class="slide " data-title="A*: combining UCS and greedy (cont.)" aria-label="A*: combining UCS and greedy (cont.)" tabindex="-1"><div style="zoom:0.92;" class="slide-inner">
-<p class="kicker">A* search</p><h2>A*: combining UCS and greedy (cont.)</h2><figure class="fig" data-fig="astar-graph"><figcaption>The A* example from the slides (Teg Grenager). h values beside each node.</figcaption></figure>
+<p class="kicker">A* search</p><h2>A*: combining UCS and greedy (cont.)</h2><figure class="fig" data-fig="astar-graph"><figcaption>An A* example graph. The h value is shown beside each node.</figcaption></figure>
 </div></section>
-<section class="slide " data-title="A* step by step" aria-label="A* step by step" tabindex="-1"><div style="zoom:0.97;" class="slide-inner">
-<p class="kicker">Interactive</p><h2>A* step by step</h2><div data-demo="search" data-graph="astar" data-algo="astar" data-algos="ucs,greedy,astar"></div>
+<section class="slide " data-title="A* step by step" aria-label="A* step by step" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Interactive</p><h2>A* step by step</h2><div data-demo="search" data-graph="astar" data-algo="astar" data-algos="astar"></div>
 </div></section>
 <section class="slide " data-title="When should A* terminate?" aria-label="When should A* terminate?" tabindex="-1"><div class="slide-inner">
-<p class="kicker">A* search</p><h2>When should A* terminate?</h2><div class="cols "><div><ul><li>Should we stop when we <b>enqueue</b> a goal?</li><li><b>No</b>: only stop when we <b>dequeue</b> a goal.</li><li>In the graph on the right, G is first added through B with cost 5, but A’s path to G costs 4 and is found later.</li></ul></div><div><div data-demo="search" data-graph="stop" data-algo="astar" data-algos="astar" data-nomode="1"></div></div></div>
+<p class="kicker">A* search</p><h2>When should A* terminate?</h2><ul><li>Should we stop when we <b>enqueue</b> a goal?</li><li><b>No</b>: only stop when we <b>dequeue</b> a goal.</li><li>In the graph on the right, G is first added through B with cost 5, but A’s path to G costs 4 and is found later.</li></ul>
+</div></section>
+<section class="slide " data-title="When should A* terminate? (cont.)" aria-label="When should A* terminate? (cont.)" tabindex="-1"><div class="slide-inner">
+<p class="kicker">A* search</p><h2>When should A* terminate? (cont.)</h2><div data-demo="search" data-graph="stop" data-algo="astar" data-algos="astar"></div>
 </div></section>
 <section class="slide " data-title="Is A* optimal?" aria-label="Is A* optimal?" tabindex="-1"><div class="slide-inner">
-<p class="kicker">Admissibility</p><h2>Is A* optimal?</h2><div class="cols "><div><ul><li>In this graph h(A) = 6, but the true cost from A to G is only 3.</li><li>A* takes the direct edge S → G (cost 5) before it ever considers A (f = 1 + 6 = 7).</li><li>What went wrong? <b>Actual bad goal cost &lt; estimated good goal cost</b>.</li><li>We need estimates to be <b>less than</b> actual costs!</li></ul></div><div><div data-demo="search" data-graph="inadmissible" data-algo="astar" data-algos="astar" data-nomode="1"></div></div></div>
+<p class="kicker">Admissibility</p><h2>Is A* optimal?</h2><ul><li>In this graph h(A) = 6, but the true cost from A to G is only 3.</li><li>A* takes the direct edge S → G (cost 5) before it ever considers A (f = 1 + 6 = 7).</li><li>What went wrong? <b>Actual bad goal cost &lt; estimated good goal cost</b>.</li><li>We need estimates to be <b>less than</b> actual costs!</li></ul>
+</div></section>
+<section class="slide " data-title="Is A* optimal? (cont.)" aria-label="Is A* optimal? (cont.)" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Admissibility</p><h2>Is A* optimal? (cont.)</h2><div data-demo="search" data-graph="inadmissible" data-algo="astar" data-algos="astar"></div>
 </div></section>
 <section class="slide " data-title="Idea: admissibility" aria-label="Idea: admissibility" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Admissibility</p><h2>Idea: admissibility</h2><ul><li><b>Inadmissible (pessimistic)</b> heuristics break optimality by trapping good plans on the fringe.</li><li><b>Admissible (optimistic)</b> heuristics slow down bad plans but never outweigh true costs.</li></ul><div class="formula">A heuristic h is <b>admissible</b> (optimistic) if 0 ≤ h(n) ≤ h*(n), where h*(n) is the true cost to a nearest goal.</div><ul><li>Examples: straight-line distance (a road is never shorter than a straight line); Manhattan distance for 4-way moves.</li><li>Coming up with admissible heuristics is most of what is involved in using A* in practice.</li></ul>
@@ -115,16 +124,19 @@
 <p class="kicker">Admissibility</p><h2>Properties of A*</h2><ul><li>Uniform-cost expands equally in all “directions”.</li><li>A* expands mainly toward the goal, but does hedge its bets to ensure optimality.</li><li>On Romania, UCS expands 13 nodes before Bucharest; A* expands 6 and finds the same 418 km route.</li></ul><figure class="fig" data-fig="contours"><figcaption>UCS contours (left) and A* contours (right).</figcaption></figure>
 </div></section>
 <section class="slide " data-title="Compare UCS, greedy and A*" aria-label="Compare UCS, greedy and A*" tabindex="-1"><div style="zoom:0.91;" class="slide-inner">
-<p class="kicker">Interactive</p><h2>Compare UCS, greedy and A*</h2><div data-demo="search" data-graph="romania" data-algo="astar" data-algos="ucs,greedy,astar"></div>
+<p class="kicker">Interactive</p><h2>Compare UCS, greedy and A*</h2><div data-demo="search" data-graph="romania" data-algo="astar" data-algos="ucs,greedy,astar" data-pickstart="1"></div>
 </div></section>
 <section class="slide " data-title="Contours on a grid" aria-label="Contours on a grid" tabindex="-1"><div class="slide-inner">
-<p class="kicker">Interactive</p><h2>Contours on a grid</h2><div data-demo="grid-search" data-algo="astar" data-preset="maze"></div>
+<p class="kicker">Interactive</p><h2>Contours on a grid</h2><div data-demo="grid-search" data-algo="astar" data-preset="maze" data-algos="ucs,greedy,astar"></div>
 </div></section>
 <section class="slide " data-title="A* applications" aria-label="A* applications" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Admissibility</p><h2>A* applications</h2><div class="tgrid"><div class="tcard"><h4>Video games</h4><p>Path-finding for characters on maps.</p></div><div class="tcard"><h4>Routing</h4><p>Pathing and routing problems: maps, networks.</p></div><div class="tcard"><h4>Planning</h4><p>Resource planning, robot motion planning.</p></div><div class="tcard"><h4>Language</h4><p>Language analysis, machine translation, speech recognition (searching for the most likely sentence).</p></div></div>
 </div></section>
 <section class="slide " data-title="Creating admissible heuristics" aria-label="Creating admissible heuristics" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Creating heuristics</p><h2>Creating admissible heuristics</h2><ul><li>Most of the work in solving hard search problems optimally is in coming up with admissible heuristics.</li><li>Often, admissible heuristics are solutions to <b>relaxed problems</b>, where new actions are available.</li><li>Example: straight-line distance (366 for Arad) is the exact cost of a relaxed problem in which you can fly over everything.</li><li>Inadmissible heuristics are often useful too (faster, at the price of optimality).</li></ul>
+</div></section>
+<section class="slide " data-title="Play: the 8-puzzle" aria-label="Play: the 8-puzzle" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Play first</p><h2>Play: the 8-puzzle</h2><div data-demo="eight-play"></div>
 </div></section>
 <section class="slide " data-title="Example: the 8-puzzle" aria-label="Example: the 8-puzzle" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Creating heuristics</p><h2>Example: the 8-puzzle</h2><ul><li>What are the states? Arrangements of 8 tiles and a blank on a 3 × 3 board.</li><li>How many states? 9!/2 = 181,440 reachable.</li><li>What are the actions? Move the blank up, down, left or right.</li><li>How many successors from the start state? 2 to 4, depending on where the blank is.</li><li>What should the costs be? 1 per move.</li></ul><div class="scrollx"><table class="doc"><thead><tr><th>Average nodes expanded when the optimal path has…</th><th>4 steps</th><th>8 steps</th><th>12 steps</th></tr></thead><tbody><tr><td>UCS</td><td>112</td><td>6,300</td><td>3.6 × 10<sup>6</sup></td></tr><tr><td>A* with TILES (misplaced)</td><td>13</td><td>39</td><td>227</td></tr><tr><td>A* with MANHATTAN</td><td>12</td><td>25</td><td>73</td></tr></tbody></table></div><p class="small muted">Statistics from Andrew Moore.</p>
@@ -145,7 +157,10 @@
 <p class="kicker">Graph search</p><h2>Graph search</h2><ul><li>Idea: never expand a state twice.</li><li>How to implement<ul><li>tree search + set of expanded states (“closed set”)</li><li>expand the search tree node by node, but…</li><li>before expanding a node, check that its state has never been expanded before</li><li>if not new, skip it; if new, add it to the closed set</li></ul></li><li>Important: store the closed set as a <b>set</b>, not a list.</li><li>Can graph search wreck completeness? No. How about optimality? Yes — with a bad heuristic, see next.</li></ul>
 </div></section>
 <section class="slide " data-title="A* graph search gone wrong?" aria-label="A* graph search gone wrong?" tabindex="-1"><div class="slide-inner">
-<p class="kicker">Graph search</p><h2>A* graph search gone wrong?</h2><div class="cols "><div><ul><li>h(A) = 4 is admissible (the true cost from A is 4), but it is not <b>consistent</b>: h(A) − h(C) = 3 &gt; cost(A, C) = 1.</li><li>Graph search reaches C first through B (g = 3), closes it, and later skips the cheaper path S → A → C (g = 2).</li><li>Result: cost 6 instead of 5. Switch between graph and tree search to see the difference.</li></ul></div><div><div data-demo="search" data-graph="inconsistent" data-algo="astar" data-algos="astar"></div></div></div>
+<p class="kicker">Graph search</p><h2>A* graph search gone wrong?</h2><ul><li>h(A) = 4 is admissible (the true cost from A is 4), but it is not <b>consistent</b>: h(A) − h(C) = 3 &gt; cost(A, C) = 1.</li><li>Graph search reaches C first through B (g = 3), closes it, and later skips the cheaper path S → A → C (g = 2).</li><li>Result: cost 6 instead of 5. Switch between graph and tree search to see the difference.</li></ul>
+</div></section>
+<section class="slide " data-title="A* graph search gone wrong? (cont.)" aria-label="A* graph search gone wrong? (cont.)" tabindex="-1"><div style="zoom:0.96;" class="slide-inner">
+<p class="kicker">Graph search</p><h2>A* graph search gone wrong? (cont.)</h2><div data-demo="search" data-graph="inconsistent" data-algo="astar" data-algos="astar" data-modes="1"></div>
 </div></section>
 <section class="slide " data-title="Consistency of heuristics" aria-label="Consistency of heuristics" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Graph search</p><h2>Consistency of heuristics</h2><ul><li>Main idea: estimated heuristic costs ≤ actual costs<ul><li><b>Admissibility</b>: heuristic cost ≤ actual cost to goal: h(A) ≤ actual cost from A to G</li><li><b>Consistency</b>: heuristic “arc” cost ≤ actual cost for each arc: h(A) − h(C) ≤ cost(A to C)</li></ul></li><li>Consequences of consistency<ul><li>the f value along a path never decreases: h(A) ≤ cost(A to C) + h(C)</li><li>A* graph search is optimal</li></ul></li></ul>
@@ -164,6 +179,15 @@
         if STATE[node] not in closed then
             add STATE[node] to closed
             for child in EXPAND(node) do PUSH(fringe, child, g(child) + h(child))</pre>
+</div></section>
+<section class="slide " data-title="Compare every search algorithm" aria-label="Compare every search algorithm" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Compare</p><h2>Compare every search algorithm</h2><p>Now that you know them all: run BFS, DFS, iterative deepening, uniform cost, greedy and A* on the same map, from any start city, as graph or tree search. Which expand the fewest nodes, and which find the cheapest route?</p>
+</div></section>
+<section class="slide " data-title="Compare every search algorithm (cont.)" aria-label="Compare every search algorithm (cont.)" tabindex="-1"><div style="zoom:0.91;" class="slide-inner">
+<p class="kicker">Compare</p><h2>Compare every search algorithm (cont.)</h2><div data-demo="search" data-graph="romania" data-algo="astar" data-algos="bfs,dfs,ids,ucs,greedy,astar" data-modes="1" data-pickstart="1"></div>
+</div></section>
+<section class="slide " data-title="Compare every search algorithm on a grid" aria-label="Compare every search algorithm on a grid" tabindex="-1"><div class="slide-inner">
+<p class="kicker">Compare</p><h2>Compare every search algorithm on a grid</h2><div data-demo="grid-search" data-algo="astar" data-preset="maze" data-algos="dfs,bfs,ucs,greedy,astar" data-maps="1"></div>
 </div></section>
 <section class="slide " data-title="Worked example 1" aria-label="Worked example 1" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Worked example 1 of 3</p><h2>Worked example 1</h2><div class="ex"><div class="qq">Trace A* on Romania from Arad to Bucharest with straight-line distance.</div><details class="reveal"><summary>Show the solution</summary><div class="ans"><p>f values: Arad 0 + 366 = 366. Expand Arad: Sibiu 140 + 253 = 393, Timisoara 118 + 329 = 447, Zerind 75 + 374 = 449. Expand Sibiu: Rimnicu Vilcea 220 + 193 = 413, Fagaras 239 + 176 = 415, Oradea 291 + 380 = 671. Expand Rimnicu Vilcea: Pitesti 317 + 100 = 417, Craiova 366 + 160 = 526. Expand Fagaras: Bucharest 450 + 0 = 450. Expand Pitesti: Bucharest 418 + 0 = 418. Pop Bucharest (418): <b>Arad → Sibiu → Rimnicu Vilcea → Pitesti → Bucharest, 418 km</b>.</p></div></details></div>
@@ -184,7 +208,7 @@
 <p class="kicker">Check yourself</p><h2>Quiz</h2><div><div class="quiz-host" data-quiz-key="3"></div><script type="application/json" class="quiz-json">[{"q": "A* orders the fringe by…", "o": ["g(n)", "h(n)", "g(n) + h(n)", "g(n) − h(n)"], "a": 2, "w": "Cost so far plus estimated cost to go."}, {"q": "A heuristic is admissible if…", "o": ["it never underestimates", "it never overestimates the true cost", "it is always 0", "it equals the true cost"], "a": 1, "w": "0 ≤ h ≤ h*."}, {"q": "Greedy search on Romania from Arad returns a route of…", "o": ["418 km", "450 km", "366 km", "no route"], "a": 1, "w": "Via Fagaras: fast but not optimal."}, {"q": "Which heuristic dominates for the 8-puzzle?", "o": ["misplaced tiles", "Manhattan distance", "they are equal", "neither is admissible"], "a": 1, "w": "h₂ ≥ h₁ everywhere."}, {"q": "A* graph search is guaranteed optimal when h is…", "o": ["admissible only", "consistent", "zero", "greater than the true cost"], "a": 1, "w": "Consistency makes f non-decreasing."}, {"q": "Consistency means…", "o": ["h(A) ≤ h(C)", "h(A) − h(C) ≤ cost(A, C)", "h(A) = cost(A, G)", "h(G) = 1"], "a": 1, "w": "The heuristic’s drop along an arc is at most the arc cost."}, {"q": "The max of two admissible heuristics is…", "o": ["admissible", "inadmissible", "always consistent", "useless"], "a": 0, "w": "Both are ≤ h*, so their max is too."}, {"q": "Straight-line distance to Bucharest comes from which relaxed problem?", "o": ["cities without roads", "flying in a straight line over everything", "driving at double speed", "ignoring the goal"], "a": 1, "w": "No road can be shorter than a straight line."}]</script></div>
 </div></section>
 <section class="slide " data-title="Further learning" aria-label="Further learning" tabindex="-1"><div class="slide-inner">
-<p class="kicker">Resources</p><h2>Further learning</h2><p class="muted">Free material to go deeper. Links open in a new tab.</p><div class="res-grid"><a class="res book" href="https://aima.cs.berkeley.edu/" target="_blank" rel="noopener noreferrer"><small>Book</small><b>AIMA sections 3.5–3.6: informed search and heuristics ↗</b><span>Greedy, A*, its optimality, and inventing heuristics.</span></a><a class="res" href="https://inst.eecs.berkeley.edu/~cs188/" target="_blank" rel="noopener noreferrer"><small>Course</small><b>CS 188 lecture: Informed Search ↗</b><span>The lecture with the contour videos and the A* proofs.</span></a><a class="res" href="https://www.redblobgames.com/pathfinding/a-star/introduction.html" target="_blank" rel="noopener noreferrer"><small>Article</small><b>Introduction to A* (Red Blob Games) ↗</b><span>An interactive explanation of BFS, Dijkstra, greedy and A* on grids.</span></a><a class="res" href="https://en.wikipedia.org/wiki/A*_search_algorithm" target="_blank" rel="noopener noreferrer"><small>Article</small><b>A* search algorithm ↗</b><span>History, pseudocode and properties.</span></a><a class="res" href="https://en.wikipedia.org/wiki/Admissible_heuristic" target="_blank" rel="noopener noreferrer"><small>Article</small><b>Admissible heuristic ↗</b><span>Definitions and examples.</span></a><a class="res" href="https://en.wikipedia.org/wiki/15_puzzle" target="_blank" rel="noopener noreferrer"><small>Article</small><b>15 puzzle ↗</b><span>The bigger sibling of the 8-puzzle and why it is hard.</span></a></div>
+<p class="kicker">Resources</p><h2>Further learning</h2><p class="muted">Free material to go deeper. Links open in a new tab.</p><div class="res-grid"><a class="res" href="https://inst.eecs.berkeley.edu/~cs188/" target="_blank" rel="noopener noreferrer"><small>Course</small><b>CS 188 lecture: Informed Search ↗</b><span>The lecture with the contour videos and the A* proofs.</span></a><a class="res" href="https://www.redblobgames.com/pathfinding/a-star/introduction.html" target="_blank" rel="noopener noreferrer"><small>Article</small><b>Introduction to A* (Red Blob Games) ↗</b><span>An interactive explanation of BFS, Dijkstra, greedy and A* on grids.</span></a><a class="res" href="https://en.wikipedia.org/wiki/A*_search_algorithm" target="_blank" rel="noopener noreferrer"><small>Article</small><b>A* search algorithm ↗</b><span>History, pseudocode and properties.</span></a><a class="res" href="https://en.wikipedia.org/wiki/Admissible_heuristic" target="_blank" rel="noopener noreferrer"><small>Article</small><b>Admissible heuristic ↗</b><span>Definitions and examples.</span></a><a class="res" href="https://en.wikipedia.org/wiki/15_puzzle" target="_blank" rel="noopener noreferrer"><small>Article</small><b>15 puzzle ↗</b><span>The bigger sibling of the 8-puzzle and why it is hard.</span></a></div>
 </div></section>
 <section class="slide " data-title="Summary" aria-label="Summary" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Summary · End of Topic 3</p><h2>Summary</h2><ul class="sumlist"><li>A heuristic h(n) estimates the cost from n to the nearest goal; good heuristics come from relaxed problems.</li><li>Greedy search expands the lowest h(n): fast, but neither complete nor optimal in general.</li><li>A* expands the lowest f(n) = g(n) + h(n) and stops when a goal is dequeued.</li><li>With an admissible h (never overestimates), A* tree search is optimal; with a consistent h, A* graph search is optimal.</li><li>Dominant heuristics expand fewer nodes; the max of admissible heuristics is admissible; h = 0 gives UCS.</li><li>Graph search avoids repeated states with a closed set, which needs consistency to keep A* optimal.</li></ul><div class="nextcard"><a class="btn pri" href="04-constraint-satisfaction.html">Next: Topic 4 · Constraint Satisfaction Problems</a><a class="btn" href="../practice.html#t3">More practice</a><a class="btn" href="../index.html">All topics</a></div>
@@ -192,7 +216,7 @@
 </main>
 <footer class="deck-foot">
   <button type="button" class="btn" id="prev">Previous</button>
-  <span class="counter" id="counter">1 / 38</span>
+  <span class="counter" id="counter">1 / 42</span>
   <button type="button" class="btn pri" id="next">Next</button>
 </footer>
 <aside id="slide-menu" hidden aria-label="Slide list"><div class="menu-head"><h3>Slides in this topic</h3><button type="button" id="btn-menu-close" class="menu-close" aria-label="Close slide list">&#10005;</button></div></aside>
@@ -203,6 +227,8 @@
 <script src="../js/demos-a.js"></script>
 <script src="../js/demos-b.js"></script>
 <script src="../js/demos-c.js"></script>
+<script src="../js/games-ai.js"></script>
+<script src="../js/algo-ai.js"></script>
 <script src="../js/figs-ai.js"></script>
 <script src="../js/art.js"></script>
 <script src="../js/quiz.js"></script>
