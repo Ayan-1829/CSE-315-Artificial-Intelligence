@@ -93,6 +93,7 @@
 .rt-star.on{color:#e0a100}
 .rt-star:hover{transform:scale(1.08)}
 .rt-star:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.rt-dlg:focus{outline:none}
 .rt-word{text-align:center;min-height:1.4em;margin:2px 0 0;font:600 15px var(--f-head,var(--f-ui,Georgia,serif));color:var(--ink-2)}
 .fb-form .rt-msg{min-height:84px}
 .rt-actions{display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
@@ -358,7 +359,9 @@
     asked = why || 'manual'; stars = 0; sent = false;
     renderRate();
     rdlg.showModal();
-    const b = rdlg.querySelector('.rt-star'); if (b) b.focus();
+    /* focus the dialog, not a star: a reader still pressing the arrow keys to turn slides must not pick a rating by accident
+       (Tab reaches the stars, and keys never reach the slides behind while it is open) */
+    rdlg.tabIndex = -1; rdlg.focus({ preventScroll: true });
   }
   window.openRating = () => { if (!rdlg.open) { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); asking = true; openRate('manual'); } };
 
