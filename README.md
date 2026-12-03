@@ -22,7 +22,7 @@ js/analytics.js, js/course-events.js   shared cookieless analytics (project "CSE
 Topics
 ------
    1. Introduction and Intelligent Agents (midterm, Lectures 1–3, 47 slides)
-   2. Uninformed Search (midterm, Lectures 4–5, 50 slides)
+   2. Uninformed Search (midterm, Lectures 4–5, 49 slides)
    3. Informed Search (midterm, Lectures 6–8, 49 slides)
    4. Constraint Satisfaction Problems (midterm, Lectures 9–11, 45 slides)
    5. Local Search (midterm, Lecture 12, 35 slides)

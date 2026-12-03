@@ -12,6 +12,7 @@
     "deck": true,
     "items": [
      "Each topic opens with an outline: select a section to jump to it, or press <kbd>M</kbd> for the full slide list.",
+     "<b>Book</b> (top right) shows the whole topic as one scrolling page, with every chapter, topic and sub-topic in a sidebar on the left; the icon at the top left hides or shows the sidebar, and <b>Slides</b> switches back. Dark mode, language, full screen, Help and Feedback are in the <b>Menu</b>.",
      "“Show the answer” and “Show the solution” hide answers: try first, then open them.",
      "The quiz at the end shows why each answer is right or wrong and remembers your best score on this device."
     ]
@@ -44,6 +45,7 @@
     "deck": true,
     "items": [
      "প্রতিটি টপিক একটি রূপরেখা দিয়ে শুরু হয়: কোনো অংশে যেতে সেটি বেছে নিন, বা পুরো স্লাইড তালিকার জন্য <kbd>M</kbd> চাপুন।",
+     "উপরে ডানদিকের <b>বই</b> বোতাম পুরো টপিকটি এক পাতায় নিচে নেমে পড়ার মতো করে দেখায়, বাঁদিকের পাশের তালিকায় সব অধ্যায়, টপিক ও উপ-টপিক থাকে; উপরে বাঁদিকের আইকন দিয়ে তালিকাটি লুকানো বা দেখানো যায়, আর <b>স্লাইড</b> চাপলে আবার স্লাইডে ফেরা যায়। ডার্ক মোড, ভাষা, ফুল স্ক্রিন, সাহায্য ও মতামত <b>মেনু</b>-তে আছে।",
      "“Show the answer” ও “Show the solution” উত্তর লুকিয়ে রাখে: আগে নিজে চেষ্টা করুন, তারপর খুলুন।",
      "শেষের কুইজ প্রতিটি উত্তর কেন সঠিক বা ভুল তা দেখায় এবং এই ডিভাইসে আপনার সর্বোচ্চ স্কোর মনে রাখে।"
     ]

@@ -667,9 +667,70 @@ DEMOS['eight-puzzle'] = (root) => {
    biggest picture — its diagram or game board — by exactly the overflow, instead of making the reader scroll. */
 (function () {
   const PICS = 'svg.ai-svg, svg.dg, .pm-board, .sd-board, .qn-board, .ai-grid, .ep-board';
+  /* Game screens (.demo.gm) do more than shrink: the board grows to fill the free space of its slide, or of the
+     whole screen in full screen. A board drawn at a fixed size is scaled with CSS zoom; a picture that already
+     spans the full width (the road map) gets the largest height that fits instead. */
+  const MAXZ = 3, BOARD = 'svg, canvas, .pm-board, .sd-board, .qn-board, .ai-grid, .ep-board, .gw-board, .ttt, .hn-board, .cr-grid, .bd-m, .vac-world, .vac-room, .pc-plate, .pc-stack';
+  function fitGame(d, slide, full) {
+    const main = d.querySelector(':scope > .gm-main');
+    const svgs = Array.from(main.querySelectorAll('svg.ai-svg, svg.dg'));
+    main.style.zoom = '';
+    svgs.forEach((p) => { p.style.maxHeight = 'none'; p.style.maxWidth = ''; p.dataset.fitted = '1'; });
+    const fits = () => d.scrollHeight - d.clientHeight <= 2 && d.scrollWidth - d.clientWidth <= 2 &&
+      (full || !slide || slide.scrollHeight - slide.clientHeight <= 2);
+    const area = (e) => { const r = e.getBoundingClientRect(); return r.width * r.height; };
+    const h0 = main.getBoundingClientRect().height;
+    if (!h0) return;
+    /* the board: the biggest picture or board inside .gm-main (or .gm-main itself) */
+    const cands = Array.from(main.querySelectorAll(BOARD)).filter((e) => !e.closest('button, .btn') && !e.matches('.btn-ic') && area(e) > 0);
+    const board = cands.length ? cands.reduce((a, b) => (area(b) > area(a) ? b : a)) : main;
+    const a0 = area(board);
+    main.style.zoom = '1.25';
+    const scales = area(board) > a0 * 1.2;
+    main.style.zoom = '';
+    if (scales) {
+      /* try zooms from small to large and keep the one that draws the board biggest while everything fits
+         (past some zoom a board in a grid gets squeezed, so "largest zoom" is not "largest board") */
+      /* text beside the board (scores, rules, buttons) grows with it: keep that text at most 30px on a slide */
+      let fs = 0;
+      if (board !== main) main.querySelectorAll('*').forEach((e) => {
+        if (board.contains(e) || !Array.from(e.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim())) return;
+        fs = Math.max(fs, parseFloat(getComputedStyle(e).fontSize) || 0);
+      });
+      const zmax = fs ? Math.max(1, Math.min(MAXZ, (slide && !full ? 30 : 40) / fs)) : MAXZ;   /* 40px in full screen */
+      let best = 0, bestZ = 0;
+      const tryZ = (z) => { if (z > zmax + 1e-9) return false; main.style.zoom = String(z); if (!fits()) return false; const a = area(board); if (a > best * 1.001) { best = a; bestZ = z; } return true; };
+      for (let z = 0.4; z <= MAXZ + 1e-9; z += 0.1) tryZ(Math.round(z * 100) / 100);
+      tryZ(Math.floor(zmax * 100) / 100);
+      if (bestZ) { const c = bestZ; [-0.06, -0.03, 0.03, 0.06].forEach((dz) => { const z = Math.round((c + dz) * 100) / 100; if (z >= 0.3 && z <= MAXZ) tryZ(z); }); }
+      main.style.zoom = bestZ ? String(bestZ) : '0.4';
+      return;
+    }
+    /* a board that sizes itself to the width (the road map, Pac-Man): the largest size that fits */
+    if (fits()) return;
+    const pics = svgs.length ? svgs : Array.from(main.querySelectorAll(PICS));
+    if (!pics.length) return;
+    const hgt = (p) => parseFloat(getComputedStyle(p).height) || 0;
+    const big = pics.reduce((a, b) => (hgt(b) > hgt(a) ? b : a)), H0 = hgt(big), ratio = (parseFloat(getComputedStyle(big).width) || 1) / (H0 || 1);
+    const isSvg = big.tagName.toLowerCase() === 'svg';
+    const peers = pics.filter((p) => p === big || (p.tagName === big.tagName && p.parentNode === big.parentNode));
+    const set = (t) => peers.forEach((p) => { p.dataset.fitted = '1'; if (isSvg) p.style.maxHeight = t + 'px'; else p.style.maxWidth = Math.round(t * ratio) + 'px'; });
+    let lo = 160, hi = H0;
+    set(lo); if (!fits()) return;
+    for (let k = 0; k < 10 && hi - lo > 3; k++) { const mid = (lo + hi) / 2; set(mid); if (fits()) lo = mid; else hi = mid; }
+    set(Math.floor(lo));
+  }
   function fit(d) {
     const slide = d.closest('.slide');
     if (!d.clientHeight || (!slide && !d.closest('.gm-host'))) return;
+    if (document.body.classList.contains('book-on')) return;   /* the book view shows pictures at their own size */
+    const gmMain = d.classList.contains('gm') ? d.querySelector(':scope > .gm-main') : null;
+    if (gmMain && !d.classList.contains('gm-algo-on') && gmMain.offsetParent) {
+      d.querySelectorAll('[data-fitted]').forEach((p) => { p.style.maxHeight = ''; p.style.maxWidth = ''; delete p.dataset.fitted; });
+      fitGame(d, slide, (document.fullscreenElement || document.webkitFullscreenElement) === d);
+      return;
+    }
+    if (gmMain) gmMain.style.zoom = '';
     const pics = Array.from(d.querySelectorAll(PICS));
     if (!pics.length) return;
     pics.forEach((p) => { if (p.dataset.fitted) { p.style.maxHeight = ''; p.style.maxWidth = ''; delete p.dataset.fitted; } });

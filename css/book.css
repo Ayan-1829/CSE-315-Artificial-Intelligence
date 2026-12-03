@@ -1,0 +1,172 @@
+/* ===================== book.css : the ☰ menu and the book view =====================
+   Shared by every GUB course site. Source: GUB/_tools/book (book.py copies it to <site>/css/).
+   Uses each site's own colours (--paper, --sheet, --line, --ink, --ac …), so it follows the theme. */
+
+/* ---------- ☰ menu ---------- */
+:root{--bk-ff:var(--f-ui,var(--f-head,Georgia,'Times New Roman',serif))}
+.bk-menu-btn,.bk-book-link{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.bk-menu-btn .btn-ic,.bk-book-link .btn-ic{width:17px;height:17px}
+a.bk-book-link{text-decoration:none}
+.bk-pop{position:fixed;z-index:1000;width:min(290px,calc(100vw - 16px));max-height:calc(100vh - 80px);overflow:auto;
+  background:var(--sheet);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:6px;
+  box-shadow:0 12px 32px rgba(0,0,0,.18)}
+.bk-pop[hidden]{display:none}
+.bk-sec+.bk-sec{border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
+.bk-sec-h{margin:4px 10px 4px;font:600 12px var(--bk-ff);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.bk-pop .btn,.bk-pop .bk-link{display:flex!important;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin:0;
+  padding:8px 10px!important;min-width:0!important;border:0!important;border-radius:4px;background:none!important;box-shadow:none!important;
+  color:var(--ink)!important;font:500 15px var(--bk-ff)!important;text-align:left;text-decoration:none!important;justify-content:flex-start!important;cursor:pointer}
+.bk-pop .btn:hover,.bk-pop .bk-link:hover,.bk-pop .btn:focus-visible,.bk-pop .bk-link:focus-visible{background:var(--sheet-2)!important}
+.bk-pop .btn>span{position:static!important;width:auto!important;height:auto!important;overflow:visible!important;clip:auto!important;display:inline!important;white-space:normal}
+.bk-pop .btn>span.bk-hide-l{display:none!important}
+.bk-pop .btn .btn-ic{width:17px!important;height:17px!important;flex:none}
+.bk-pop .bk-link[aria-current="page"]{color:var(--ac-ink,var(--ac))!important;font-weight:700!important}
+.bk-pop .btn.help-fab,.bk-pop .btn.fb-fab{position:static}
+
+/* ---------- Slides | Book switch (deck bar) ---------- */
+.bk-seg{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden;flex:none}
+.bk-seg-b{display:inline-flex;align-items:center;gap:6px;border:0;margin:0;padding:6px 11px;background:var(--sheet);color:var(--ink-2);
+  font:600 14px var(--bk-ff);cursor:pointer;line-height:1.2}
+.bk-seg-b+.bk-seg-b{border-left:1px solid var(--line)}
+.bk-seg-b .btn-ic{width:16px;height:16px}
+.bk-seg-b:hover{background:var(--sheet-2);color:var(--ink)}
+.bk-seg-b[aria-pressed="true"]{background:var(--ac-soft,var(--sheet-2));color:var(--ac-ink,var(--ink))}
+.bk-side-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;width:34px;height:32px;margin:-2px -4px 0 0;padding:0;
+  border:1px solid transparent;border-radius:4px;background:none;color:var(--ink-2);cursor:pointer}
+.bk-side-btn:hover,.bk-side-btn:focus-visible{background:var(--sheet-2);border-color:var(--line);color:var(--ink)}
+.bk-side-btn .btn-ic{width:20px;height:20px}
+/* the handle on the line between the sidebar and the page */
+.book-on .bk-rail{display:block;position:fixed;z-index:31;top:var(--bk-top,56px);bottom:0;left:var(--bk-toc-w,300px);width:14px;margin:0 0 0 -7px;padding:0;
+  border:0;background:none;cursor:col-resize;cursor:pointer}
+.book-on .bk-rail::before{content:"";position:absolute;left:6px;top:0;bottom:0;width:2px;background:transparent;transition:background .15s}
+.book-on .bk-rail:hover::before,.book-on .bk-rail:focus-visible::before{background:var(--ac,var(--accent))}
+.bk-knob{position:absolute;left:50%;top:50%;width:24px;height:24px;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--line);border-radius:50%;background:var(--sheet);color:var(--ink-2);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.bk-knob svg{transition:transform .15s}
+.book-on .bk-rail:hover .bk-knob{color:var(--ink);border-color:var(--ac,var(--accent))}
+.book-on .bk-rail.closed{left:0;margin-left:0}
+.book-on .bk-rail.closed .bk-knob{left:14px}
+.book-on .bk-rail.closed .bk-knob svg{transform:rotate(180deg)}
+.deck-actions{align-items:center}
+@media (max-width:700px){
+  .bk-seg-b{padding:7px 8px}
+  .bk-seg-b span,.bk-menu-btn span,.bk-book-link span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}
+
+/* ---------- no small line above the headings ("Topic 1 of 13", "Before we start"…), slides and book ---------- */
+.slide .slide-inner>p.kicker{display:none}
+
+/* ---------- book view: hidden while reading slides ---------- */
+.bk-toc,.bk-end,.bk-slno,.bk-rail{display:none}
+
+/* ---------- book view ---------- */
+html:has(body.book-on){scroll-padding-top:calc(var(--bk-top,60px) + 8px)}
+body.deck-page.book-on{display:block;height:auto;min-height:100vh;overflow:visible}
+.book-on .deck-bar{position:sticky;top:0;z-index:40}
+.book-on .deck-progress{position:sticky;top:var(--bk-bar,52px);z-index:40}
+.book-on .deck-foot,.book-on #slide-menu,.book-on .anno-toggle,.book-on .anno-bar,.book-on .anno-wrap,.book-on .anno-page-btn{display:none!important}
+.book-on .deck{display:block;position:static;min-height:0;padding:0 0 0 var(--bk-toc-w);--bk-toc-w:320px}
+@media (max-width:1500px){.book-on .deck{--bk-toc-w:280px}}
+.book-on.bk-toc-off .deck{padding-left:0}
+
+/* the contents */
+.book-on .bk-toc{display:block;position:fixed;z-index:30;top:var(--bk-top,56px);bottom:0;left:0;width:var(--bk-toc-w,300px);box-sizing:border-box;
+  overflow:auto;overscroll-behavior:contain;padding:14px 10px 40px 12px;background:var(--sheet);border-right:1px solid var(--line);
+  font:16.5px/1.38 var(--bk-ff)}
+.book-on.bk-toc-off .bk-toc{display:none}
+.bk-toc-head{display:flex;align-items:flex-start;gap:8px}
+.bk-toc-id{flex:1;min-width:0}
+.bk-toc ol{list-style:none;margin:0;padding:0}
+.bk-toc a{color:var(--ink-2);text-decoration:none;display:block;border-radius:4px}
+.bk-toc a:hover{background:var(--sheet-2);color:var(--ink)}
+.bk-toc a.cur{color:var(--ac-ink,var(--ac));background:var(--ac-soft,var(--sheet-2));font-weight:700}
+.bk-toc-head{padding:0 6px 10px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+.bk-toc .bk-home{display:inline-block;font-weight:600;color:var(--ac-ink,var(--ac));padding:2px 0}
+.bk-course{margin:4px 0 0;font-size:14px;color:var(--ink-3);line-height:1.3;text-align:left!important}
+.bk-ch{margin:1px 0}
+.bk-ch-row{display:flex;align-items:flex-start;gap:2px}
+.bk-exp{flex:none;width:24px;height:28px;display:inline-flex;align-items:center;justify-content:center;border:0;padding:0;margin:0;background:none;color:var(--ink-3);cursor:pointer;border-radius:4px}
+.bk-exp:hover{background:var(--sheet-2);color:var(--ink)}
+.bk-exp svg{transition:transform .15s}
+.bk-ch.open>.bk-ch-row .bk-exp svg,.bk-g.open>.bk-g-row .bk-exp svg{transform:rotate(90deg)}
+.bk-ch-a{flex:1;min-width:0;display:flex!important;gap:8px;align-items:baseline;padding:4px 6px;font-weight:600;color:var(--ink)!important}
+.bk-ch.cur>.bk-ch-row .bk-ch-a{color:var(--ac-ink,var(--ac))!important}
+.bk-n{flex:none;min-width:22px;font-size:14px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.bk-gs{display:none;margin:2px 0 8px 14px!important;border-left:1px solid var(--line)}
+.bk-ch.open>.bk-gs{display:block}
+/* topics (6.1) and sub-topics (6.1.1): the number in its own column, wrapped lines start under the text */
+.bk-g-row{display:flex;align-items:flex-start;gap:0}
+.bk-g-row>.bk-exp{width:22px;height:30px}
+.bk-exp-sp{flex:none;width:22px}
+.bk-g-a{flex:1;min-width:0;display:grid!important;grid-template-columns:auto 1fr;column-gap:7px;align-items:baseline;padding:4px 8px 4px 4px;font-weight:600;color:var(--ink-2)}
+.bk-g-a .bk-n,.bk-is a .bk-n{min-width:0;font-weight:500}
+.bk-is{display:none;margin:0 0 6px 22px!important}
+.bk-g.open>.bk-is{display:block}
+.bk-is a{display:grid!important;grid-template-columns:auto 1fr;column-gap:7px;align-items:baseline;padding:3px 8px 3px 4px;font-size:15.5px;color:var(--ink-3)}
+.bk-is a .bk-n{font-size:13px}
+.bk-toc a code{font-size:.92em}
+
+/* the chapter as one page */
+.book-on .slide{position:static;inset:auto;display:block!important;overflow:visible;height:auto;min-height:0;
+  max-width:calc(1120px * var(--bk-zoom) + 2 * var(--bk-pad));margin:0 auto;padding:26px var(--bk-pad) 8px;font-size:20px;box-sizing:border-box}
+.book-on{--bk-pad:clamp(16px,2.6vw,48px);--bk-zoom:.86}
+.book-on .slide.bk-skip{display:none!important}
+.book-on .slide:not(.bk-cont):not(:first-of-type){margin-top:26px;padding-top:30px}
+.book-on .slide.bk-cont{padding-top:4px}
+.book-on .slide.bk-cont .slide-inner>h2,.book-on .slide.bk-cont .slide-inner>.kicker{display:none}
+.book-on .slide-inner{zoom:var(--bk-zoom)!important;max-width:none}
+.book-on .slide p,.book-on .slide li{text-align:left}
+.book-on .slide.bk-wide .slide-inner{overflow-x:auto}
+.book-on .deck{overflow-x:clip}
+.book-on .slide h2{font-size:clamp(25px,2.2vw,32px)}
+/* book numbering: 6.1 topic headings, 6.1.2 on each part's heading */
+.bk-topic{display:none}
+.book-on .bk-topic{display:flex;gap:.5em;align-items:baseline;max-width:calc(1120px * var(--bk-zoom) + 2 * var(--bk-pad));margin:64px auto 0;padding:0 var(--bk-pad);box-sizing:border-box;
+  font:700 clamp(32px,2.9vw,52px)/1.18 var(--f-head,var(--f-display,var(--bk-ff)));color:var(--ink);letter-spacing:normal;text-align:left}
+.bk-topic-n{color:var(--ac-ink,var(--ac));font-variant-numeric:tabular-nums}
+.book-on .bk-topic+.slide{margin-top:6px!important;padding-top:24px!important}
+.book-on .slide h2[data-bk-num]::before{content:attr(data-bk-num)!important;display:inline!important;position:static!important;flex:none!important;width:auto!important;height:auto!important;
+  background:none!important;border:0!important;border-radius:0!important;margin:0 .45em 0 0!important;padding:0!important;color:var(--ac-ink,var(--ac));font-variant-numeric:tabular-nums;opacity:.85}
+/* pictures at their full height: no slide-fitting caps and no scrolling boxes around them */
+.book-on .slide :is(img,svg,canvas,video):not(.btn-ic):not(.gm-on *){max-height:none!important}
+.book-on .slide .demo:not(.gm-on){max-height:none!important}
+.book-on .slide .kicker{font-size:15px}
+.book-on .title-slide{padding-top:44px}
+.book-on .title-slide .slide-inner{min-height:0}
+.book-on .title-slide h1{font-size:clamp(32px,3.4vw,48px)}
+.book-on .title-slide .lead{font-size:21px}
+.book-on .title-slide .row{display:none}
+.book-on .slide.active{outline:none}
+/* the slide's number: hover a part to open it as a slide */
+.book-on .bk-slno{display:block;float:right;margin:2px 0 0 12px;padding:2px 8px;border:1px solid var(--line);border-radius:4px;
+  font:500 13px var(--bk-ff);color:var(--ink-3);text-decoration:none;opacity:0;transition:opacity .15s}
+.book-on .slide:hover .bk-slno,.book-on .bk-slno:focus-visible{opacity:1}
+.book-on .bk-slno:hover{color:var(--ink);background:var(--sheet-2)}
+@media (hover:none){.book-on .bk-slno{opacity:.8}}
+
+/* end of the chapter */
+.book-on .bk-end{display:block;max-width:calc(1120px * var(--bk-zoom) + 2 * var(--bk-pad));margin:30px auto 70px;padding:0 var(--bk-pad);box-sizing:border-box}
+.bk-end-h{margin:0 0 12px;padding-top:22px;border-top:1px solid var(--line);font:600 13px var(--bk-ff);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.bk-end-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.bk-end-a{display:block;padding:14px 16px;border:1px solid var(--line);border-radius:4px;background:var(--sheet);color:var(--ink);text-decoration:none}
+.bk-end-a:hover{background:var(--sheet-2)}
+.bk-end-a small{display:block;color:var(--ink-3);font-size:14px;margin-bottom:3px}
+.bk-end-a b{font:700 18px var(--bk-ff)}
+.bk-end-a.next{text-align:right}
+
+/* narrow screens: the contents become a drawer */
+@media (max-width:900px){
+  .book-on{--bk-zoom:1}
+  .book-on .deck{padding-left:0}
+  .book-on .bk-toc{display:none;width:min(86vw,340px);box-shadow:0 0 0 100vmax rgba(0,0,0,.35)}
+  .book-on.bk-toc-open .bk-toc{display:block}
+  .book-on .bk-rail,.book-on .bk-rail.closed{left:0;margin-left:0}
+  .book-on .bk-rail .bk-knob{left:14px}
+  .book-on.bk-toc-open .bk-rail{display:none}
+  .book-on .slide{font-size:18px;padding-left:16px;padding-right:16px}
+  .bk-end-row{grid-template-columns:1fr}
+}
+@media print{
+  .bk-pop,.bk-menu-btn,.bk-seg,.bk-side-btn,.bk-rail,.book-on .bk-toc,.bk-slno,.bk-end,body:not(.book-on) .bk-topic{display:none!important}
+  .book-on .deck{padding-left:0}
+}

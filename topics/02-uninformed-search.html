@@ -38,6 +38,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/style.css">
+<!-- book --><link rel="stylesheet" href="../css/book.css"><!-- /book -->
 </head>
 <body class="deck-page">
 <div class="sr-only" id="live" aria-live="polite"></div>
@@ -64,7 +65,7 @@
 <p class="kicker">Before we start</p><h2>Why this matters</h2><div class="hook"><p class="q">A tourist in Arad asks two locals for the way to Bucharest. The first gives the route with the fewest turns; the second, a taxi driver, gives the shortest in kilometres — and they are different routes. Both are right: they answered different questions.</p><p>A <b>search problem</b> says exactly what counts as a solution and what it costs. The <b>strategy</b> — which plan to try next — decides which answer you get and how much work it takes.</p><p>This topic formulates search problems and compares DFS, BFS, iterative deepening and uniform-cost search.</p></div>
 </div></section>
 <section class="slide " data-title="Outline" aria-label="Outline" tabindex="-1"><div class="slide-inner">
-<p class="kicker">Topic 2 · Lectures 4–5</p><h2>Outline</h2><p class="muted">Select a topic to jump to the slide that explains it.</p><ol class="outline-list"><li><a href="#s=4">Agents that plan</a></li><li><a href="#s=6">Search problems</a></li><li><a href="#s=14">Graphs and search trees</a></li><li><a href="#s=17">Tree search</a></li><li><a href="#s=18">Depth-first search</a></li><li><a href="#s=21">Breadth-first search</a></li><li><a href="#s=24">Iterative deepening</a></li><li><a href="#s=26">Uniform cost search</a></li><li><a href="#s=32">Search and models</a></li></ol>
+<p class="kicker">Topic 2 · Lectures 4–5</p><h2>Outline</h2><p class="muted">Select a topic to jump to the slide that explains it.</p><ol class="outline-list"><li><a href="#s=4">Agents that plan</a></li><li><a href="#s=6">Search problems</a></li><li><a href="#s=13">Graphs and search trees</a></li><li><a href="#s=16">Tree search</a></li><li><a href="#s=17">Depth-first search</a></li><li><a href="#s=20">Breadth-first search</a></li><li><a href="#s=23">Iterative deepening</a></li><li><a href="#s=25">Uniform cost search</a></li><li><a href="#s=31">Search and models</a></li></ol>
 </div></section>
 <section class="slide " data-title="Reflex agents" aria-label="Reflex agents" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Agents that plan</p><h2>Reflex agents</h2><ul><li>Reflex agents<ul><li>choose an action based on the current percept (and maybe memory)</li><li>may have memory or a model of the world’s current state</li><li>do <b>not</b> consider the future consequences of their actions</li><li>consider how the world <b>IS</b></li></ul></li><li>Can a reflex agent be rational? Yes — if the rules happen to be right for the situation (the “reflex optimal” demo). But a reflex Pac-Man that always heads for the nearest dot can dither forever when two dots are equally near (the “reflex odd” demo).</li></ul>
@@ -86,9 +87,6 @@
 </div></section>
 <section class="slide " data-title="What’s in a state space?" aria-label="What’s in a state space?" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Search problems</p><h2>What’s in a state space?</h2><ul><li>The <b>world state</b> includes every last detail of the environment.</li><li>A <b>search state</b> keeps only the details needed for planning (<b>abstraction</b>).</li></ul><div class="vs"><div><h4>Problem: pathing</h4><ul><li>States: (x, y) location</li><li>Actions: N, S, E, W</li><li>Successor: update location only</li><li>Goal test: is (x, y) = END</li></ul></div><div><h4>Problem: eat all dots</h4><ul><li>States: {(x, y), dot Booleans}</li><li>Actions: N, S, E, W</li><li>Successor: update location and possibly a dot Boolean</li><li>Goal test: dots all false</li></ul></div></div>
-</div></section>
-<section class="slide " data-title="State-space sizes" aria-label="State-space sizes" tabindex="-1"><div class="slide-inner">
-<p class="kicker">Search problems</p><h2>State-space sizes</h2><ul><li>World state: agent positions 120, food count 30, ghost positions 12, agent facing N, S, E, W.</li><li>How many<ul><li>world states? 120 × 2<sup>30</sup> × 12<sup>2</sup> × 4</li><li>states for pathing? 120</li><li>states for eat-all-dots? 120 × 2<sup>30</sup></li></ul></li></ul><div data-demo="state-size"></div>
 </div></section>
 <section class="slide " data-title="Quiz: safe passage" aria-label="Quiz: safe passage" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Search problems</p><h2>Quiz: safe passage</h2><ul><li><b>Problem</b>: eat all dots while keeping the ghosts permanently scared.</li><li>What does the state space have to specify?</li></ul><details class="reveal"><summary>Show the answer</summary><div class="ans">(agent position, dot Booleans, power-pellet Booleans, remaining scared time)</div></details>
@@ -226,7 +224,7 @@
 </main>
 <footer class="deck-foot">
   <button type="button" class="btn" id="prev">Previous</button>
-  <span class="counter" id="counter">1 / 42</span>
+  <span class="counter" id="counter">1 / 41</span>
   <button type="button" class="btn pri" id="next">Next</button>
 </footer>
 <aside id="slide-menu" hidden aria-label="Slide list"><div class="menu-head"><h3>Slides in this topic</h3><button type="button" id="btn-menu-close" class="menu-close" aria-label="Close slide list">&#10005;</button></div></aside>
@@ -252,5 +250,6 @@
         data-project="CSE-315 Artificial Intelligence"></script>
 <script src="../js/course-events.js"></script>
 <!-- help --><script src="../js/help-data.js"></script><script src="../js/help.js"></script><script src="../js/feedback.js"></script><script src="../js/progress.js"></script><!-- /help -->
+<!-- book --><script src="../js/gamekeys.js"></script><script src="../js/book-data.js"></script><script src="../js/book.js"></script><!-- /book -->
 </body>
 </html>
