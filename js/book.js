@@ -28,11 +28,11 @@
   /* ---------- words (Bengali follows lang.js: <html data-lang="bn">) ---------- */
   var BN = {
     'Menu': 'মেনু', 'Book': 'বই', 'Slides': 'স্লাইড', 'Book view': 'বই আকারে', 'Contents': 'সূচিপত্র',
-    'Settings': 'সেটিংস', 'Pages': 'পৃষ্ঠা', 'Help and feedback': 'সাহায্য ও মতামত', 'Slide list': 'স্লাইড তালিকা',
+    'Settings': 'সেটিংস', 'Pages': 'পৃষ্ঠা', 'Help and feedback': 'সাহায্য ও মতামত', 'Feedback': 'মতামত', 'Slide list': 'স্লাইড তালিকা',
     'Next chapter': 'পরের অধ্যায়', 'Previous chapter': 'আগের অধ্যায়', 'All chapters': 'সব অধ্যায়',
     'Introduction': 'ভূমিকা', 'Practice and review': 'অনুশীলন ও পুনরালোচনা', 'Slide': 'স্লাইড', 'Home': 'হোম',
     'Read as slides': 'স্লাইড আকারে পড়ুন', 'Read as a book: the whole chapter on one page': 'বই আকারে পড়ুন: পুরো অধ্যায় এক পাতায়',
-    'Show or hide the contents': 'সূচিপত্র দেখান বা লুকান', 'More: settings, pages, help': 'আরও: সেটিংস, পৃষ্ঠা, সাহায্য',
+    'Show or hide the contents': 'সূচিপত্র দেখান বা লুকান', 'More: settings, pages, help': 'আরও: সেটিংস, পৃষ্ঠা, সাহায্য', 'More: theme, pages, feedback': 'আরও: থিম, পৃষ্ঠা, মতামত',
     'Open this part as a slide': 'এই অংশটি স্লাইডে খুলুন', 'Hide the sidebar': 'পাশের তালিকা লুকান', 'Show the sidebar': 'পাশের তালিকা দেখান', 'Show the topics': 'টপিকগুলো দেখান', 'Show the sub-topics': 'উপ-টপিকগুলো দেখান', 'End of chapter': 'অধ্যায় শেষ'
   };
   var isBn = function () { return document.documentElement.getAttribute('data-lang') === 'bn'; };
@@ -95,7 +95,7 @@
     popBtn.setAttribute('aria-expanded', String(on));
   }
   function buildMenu(bar, groups) {
-    popBtn = h('button', { type: 'button', class: 'btn sm bk-menu-btn', id: 'bk-menu-btn', 'aria-haspopup': 'true', 'aria-expanded': 'false', 'aria-controls': 'bk-pop', 'data-bk-t': 'More: settings, pages, help', 'data-no-i18n': true, html: IC.menu }, lbl('Menu'));
+    popBtn = h('button', { type: 'button', class: 'btn sm bk-menu-btn', id: 'bk-menu-btn', 'aria-haspopup': 'true', 'aria-expanded': 'false', 'aria-controls': 'bk-pop', 'data-bk-t': 'More: theme, pages, feedback', 'data-no-i18n': true, html: IC.menu }, lbl('Menu'));
     pop = h('div', { class: 'bk-pop', id: 'bk-pop', role: 'menu', hidden: true }, groups);
     bar.appendChild(popBtn);
     bar.parentNode.insertBefore(pop, bar.nextSibling);
@@ -115,6 +115,10 @@
     window.addEventListener('resize', function () { openPop(false); });
   }
   var take = function (id) { return document.getElementById(id); };
+  /* Language, Full screen and Help stay in the bar (icon + word; only the icon on small screens), before the ☰ menu */
+  function toBar(bar, btns) {
+    btns.forEach(function (b) { if (b) { b.classList.add('bk-bar-b'); bar.appendChild(b); } });
+  }
   var pageLink = function (p) { return h('a', { class: 'bk-link', href: url(p.f), role: 'menuitem' }, p.t); };
 
   /* ============================ deck pages ============================ */
@@ -147,9 +151,8 @@
       var first = D.chapters.some(function (c) { return c.f === last; }) ? last : D.chapters[0].f;
       tools.insertBefore(h('a', { class: 'btn sm bk-book-link', href: url(first) + '?view=book', 'data-bk-t': 'Read as a book: the whole chapter on one page', 'data-no-i18n': true, html: IC.book }, lbl('Book view')), tools.firstChild);
     }
-    var settings = [take('btn-lang'), take('btn-theme')];
-    var helpRows = [take('btn-help'), take('btn-feedback')];
-    buildMenu(tools, [section('Pages', more), section('Settings', settings), section('Help and feedback', helpRows)]);
+    toBar(tools, [take('btn-lang'), take('btn-help')]);
+    buildMenu(tools, [section('Pages', more), section('Settings', [take('btn-theme')]), section('Feedback', [take('btn-feedback')])]);
   }
 
   function deckPage() {
@@ -327,17 +330,18 @@
     /* ---- top bar: Slides | Book, Contents, ☰ ---- */
     var bSlides = h('button', { type: 'button', class: 'bk-seg-b', 'data-view': 'slides', 'aria-pressed': 'true', 'data-bk-t': 'Read as slides', 'data-no-i18n': true, html: IC.slides }, lbl('Slides'));
     var bBook = h('button', { type: 'button', class: 'bk-seg-b', 'data-view': 'book', 'aria-pressed': 'false', 'data-bk-t': 'Read as a book: the whole chapter on one page', 'data-no-i18n': true, html: IC.book }, lbl('Book'));
-    var seg = h('div', { class: 'bk-seg', role: 'group', 'aria-label': 'View' }, bSlides, bBook);
+    /* data-scroll-ok: core.js's scroll guard (steady) must not put the page back where it was when the switch was pressed */
+    var seg = h('div', { class: 'bk-seg', role: 'group', 'aria-label': 'View', 'data-scroll-ok': true }, bSlides, bBook);
     var listBtn = take('btn-menu');
     if (listBtn) {   /* the slide list keeps its button, renamed, in the menu */
       Array.prototype.forEach.call(listBtn.querySelectorAll('span'), function (sp) { sp.classList.add('bk-hide-l'); });
       listBtn.appendChild(lbl('Slide list'));
     }
-    var helpRows = [take('btn-help'), take('btn-feedback')];
-    var settings = [take('btn-lang'), take('btn-theme'), take('btn-fs'), listBtn];
+    var settings = [take('btn-theme'), listBtn];
     var pages = [h('a', { class: 'bk-link', href: url('index.html'), role: 'menuitem' }, lbl('All chapters'))].concat((D.pages || []).slice(1).map(pageLink));
     actions.insertBefore(seg, actions.firstChild);
-    buildMenu(actions, [section('Settings', settings), section('Pages', pages), section('Help and feedback', helpRows)]);
+    toBar(actions, [take('btn-lang'), take('btn-fs'), take('btn-help')]);
+    buildMenu(actions, [section('Settings', settings), section('Pages', pages), section('Feedback', [take('btn-feedback')])]);
 
     /* ---- switching ---- */
     var on = false, spied = 1;
@@ -357,7 +361,24 @@
       if (n === 1) window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'instant' });
       else window.scrollTo({ top: Math.max(0, slideTop(n)), behavior: smooth ? 'smooth' : 'instant' });
       spy(n);
+      if (!smooth) pin(n);
     }
+    /* Right after switching to the book, pictures, demos and fitted boxes still change size for a moment, which
+       would leave the reader above or below the part they were on. For 1.5 s the page is kept on that part,
+       unless the reader scrolls, taps or presses a key first. */
+    var pinN = 0, pinT = 0;
+    function pin(n) {
+      pinN = n; clearInterval(pinT);
+      var t0 = Date.now();
+      pinT = setInterval(function () {
+        if (!on || !pinN || Date.now() - t0 > 1500) { clearInterval(pinT); pinN = 0; return; }
+        var y = pinN === 1 ? 0 : Math.max(0, slideTop(pinN));
+        if (Math.abs(window.pageYOffset - y) > 2) { window.scrollTo({ top: y, behavior: 'instant' }); spy(pinN); }
+      }, 80);
+    }
+    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (t) {
+      window.addEventListener(t, function (e) { if (pinN && !(e.target && e.target.closest && e.target.closest('.bk-seg'))) pinN = 0; }, { capture: true, passive: true });
+    });
     /* a part wider than the reading column (two code boxes side by side…) scrolls sideways on its own */
     function markWide() {
       if (!on) return;

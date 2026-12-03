@@ -5,6 +5,11 @@
 /* ---------- ☰ menu ---------- */
 :root{--bk-ff:var(--f-ui,var(--f-head,Georgia,'Times New Roman',serif))}
 .bk-menu-btn,.bk-book-link{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+/* Language, Full screen and Help, moved out of the ☰ menu into the bar: icon + word, only the icon on small screens */
+.bk-bar-b{display:inline-flex!important;align-items:center;gap:7px;white-space:nowrap;flex:none}
+.bk-bar-b .btn-ic{width:17px;height:17px;flex:none}
+:is(.deck-actions,.head-tools,body) .bk-bar-b>span{display:inline!important;position:static!important;width:auto!important;height:auto!important;overflow:visible!important;clip:auto!important}
+:is(.deck-actions,.head-tools,body) .bk-bar-b{padding-left:10px!important;padding-right:10px!important;min-width:0!important}
 .bk-menu-btn .btn-ic,.bk-book-link .btn-ic{width:17px;height:17px}
 a.bk-book-link{text-decoration:none}
 .bk-pop{position:fixed;z-index:1000;width:min(290px,calc(100vw - 16px));max-height:calc(100vh - 80px);overflow:auto;
@@ -48,6 +53,10 @@ a.bk-book-link{text-decoration:none}
 .book-on .bk-rail.closed .bk-knob{left:14px}
 .book-on .bk-rail.closed .bk-knob svg{transform:rotate(180deg)}
 .deck-actions{align-items:center}
+@media (max-width:1180px){
+  :is(.deck-actions,.head-tools,body) .bk-bar-b>span{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap}
+  :is(.deck-actions,.head-tools,body) .bk-bar-b{padding-left:8px!important;padding-right:8px!important;min-width:36px!important;justify-content:center}
+}
 @media (max-width:700px){
   .bk-seg-b{padding:7px 8px}
   .bk-seg-b span,.bk-menu-btn span,.bk-book-link span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
