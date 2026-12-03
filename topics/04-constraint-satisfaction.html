@@ -79,10 +79,10 @@
 <section class="slide " data-title="Example: map colouring" aria-label="Example: map colouring" tabindex="-1"><div class="slide-inner">
 <p class="kicker">CSP examples</p><h2>Example: map colouring</h2><ul><li><b>Variables</b>: WA, NT, Q, NSW, V, SA, T</li><li><b>Domains</b>: D = {red, green, blue}</li><li><b>Constraints</b>: adjacent regions must have different colours</li><li><ul><li>Implicit: WA ≠ NT</li><li>Explicit: (WA, NT) ∈ {(red, green), (red, blue), …}</li></ul></li><li><b>Solutions</b> are assignments satisfying all constraints, e.g. {WA = red, NT = green, Q = red, NSW = green, V = red, SA = blue, T = green}</li></ul>
 </div></section>
-<section class="slide " data-title="Example: map colouring (cont.)" aria-label="Example: map colouring (cont.)" tabindex="-1"><div style="zoom:0.97;" class="slide-inner">
+<section class="slide " data-title="Example: map colouring (cont.)" aria-label="Example: map colouring (cont.)" tabindex="-1"><div class="slide-inner fit">
 <p class="kicker">CSP examples</p><h2>Example: map colouring (cont.)</h2><figure class="fig" data-fig="australia"><figcaption>Australia’s states and territories, and the constraint graph.</figcaption></figure>
 </div></section>
-<section class="slide " data-title="Play: N-queens" aria-label="Play: N-queens" tabindex="-1"><div style="zoom:0.91;" class="slide-inner">
+<section class="slide " data-title="Play: N-queens" aria-label="Play: N-queens" tabindex="-1"><div class="slide-inner fit">
 <p class="kicker">Play first</p><h2>Play: N-queens</h2><div data-demo="queens"></div>
 </div></section>
 <section class="slide " data-title="Example: N-queens" aria-label="Example: N-queens" tabindex="-1"><div class="slide-inner">
@@ -91,7 +91,7 @@
 <section class="slide " data-title="Constraint graphs" aria-label="Constraint graphs" tabindex="-1"><div class="slide-inner">
 <p class="kicker">CSP examples</p><h2>Constraint graphs</h2><ul><li><b>Binary CSP</b>: each constraint relates (at most) two variables.</li><li><b>Binary constraint graph</b>: nodes are variables, arcs show constraints.</li><li>General-purpose CSP algorithms use the graph structure to speed up search. E.g., <b>Tasmania is an independent subproblem!</b></li></ul>
 </div></section>
-<section class="slide " data-title="Constraint graphs (cont.)" aria-label="Constraint graphs (cont.)" tabindex="-1"><div style="zoom:0.97;" class="slide-inner">
+<section class="slide " data-title="Constraint graphs (cont.)" aria-label="Constraint graphs (cont.)" tabindex="-1"><div class="slide-inner fit">
 <p class="kicker">CSP examples</p><h2>Constraint graphs (cont.)</h2><figure class="fig" data-fig="australia"><figcaption>Constraint graph for map colouring.</figcaption></figure>
 </div></section>
 <section class="slide " data-title="Play: crack the sum" aria-label="Play: crack the sum" tabindex="-1"><div class="slide-inner">
@@ -100,7 +100,7 @@
 <section class="slide " data-title="Example: cryptarithmetic" aria-label="Example: cryptarithmetic" tabindex="-1"><div class="slide-inner">
 <p class="kicker">CSP examples</p><h2>Example: cryptarithmetic</h2><div class="cols "><div><div class="formula">&nbsp;&nbsp;T W O<br>+ T W O<br>= F O U R</div><ul><li>Variables: F, T, U, W, R, O and the carries X₁, X₂, X₃</li><li>Domains: {0, 1, 2, …, 9}</li></ul></div><div><ul><li>Constraints:</li><li><ul><li>alldiff(F, T, U, W, R, O)</li><li>O + O = R + 10 · X₁</li><li>X₁ + W + W = U + 10 · X₂</li><li>X₂ + T + T = O + 10 · X₃</li><li>X₃ = F, T ≠ 0, F ≠ 0</li></ul></li><li>The column constraints involve three or more variables: a <b>higher-order</b> CSP. One solution: 734 + 734 = 1468.</li></ul></div></div>
 </div></section>
-<section class="slide " data-title="Play: Sudoku" aria-label="Play: Sudoku" tabindex="-1"><div style="zoom:0.91;" class="slide-inner">
+<section class="slide " data-title="Play: Sudoku" aria-label="Play: Sudoku" tabindex="-1"><div class="slide-inner fit">
 <p class="kicker">Play first</p><h2>Play: Sudoku</h2><div data-demo="sudoku"></div>
 </div></section>
 <section class="slide " data-title="Example: Sudoku" aria-label="Example: Sudoku" tabindex="-1"><div class="slide-inner">
@@ -142,7 +142,7 @@ function RECURSIVE-BACKTRACKING(assignment, csp)
 <section class="slide " data-title="Backtracking, step by step" aria-label="Backtracking, step by step" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Interactive</p><h2>Backtracking, step by step</h2><p>Backtracking = DFS + variable ordering + fail on violation. What are the choice points? Step through and watch for clashes. (The comparison slide at the end of this topic adds a random graph with many real backtracks.)</p>
 </div></section>
-<section class="slide " data-title="Backtracking, step by step (cont.)" aria-label="Backtracking, step by step (cont.)" tabindex="-1"><div style="zoom:0.98;" class="slide-inner">
+<section class="slide " data-title="Backtracking, step by step (cont.)" aria-label="Backtracking, step by step (cont.)" tabindex="-1"><div class="slide-inner fit">
 <p class="kicker">Interactive</p><h2>Backtracking, step by step (cont.)</h2><div data-demo="csp" data-filter="none" data-fixed="1"></div>
 </div></section>
 <section class="slide " data-title="Improving backtracking" aria-label="Improving backtracking" tabindex="-1"><div class="slide-inner">
@@ -151,7 +151,7 @@ function RECURSIVE-BACKTRACKING(assignment, csp)
 <section class="slide " data-title="Filtering: forward checking" aria-label="Filtering: forward checking" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Filtering</p><h2>Filtering: forward checking</h2><ul><li><b>Filtering</b>: keep track of domains for unassigned variables and cross off bad options.</li><li><b>Forward checking</b>: cross off values that violate a constraint when added to the existing assignment.</li><li>Example: WA = red crosses red off NT and SA; Q = green crosses green off NT, SA and NSW; V = blue crosses blue off SA and NSW — SA’s domain is now empty, so backtrack immediately.</li></ul>
 </div></section>
-<section class="slide " data-title="Filtering: forward checking (cont.)" aria-label="Filtering: forward checking (cont.)" tabindex="-1"><div style="zoom:0.98;" class="slide-inner">
+<section class="slide " data-title="Filtering: forward checking (cont.)" aria-label="Filtering: forward checking (cont.)" tabindex="-1"><div class="slide-inner fit">
 <p class="kicker">Filtering</p><h2>Filtering: forward checking (cont.)</h2><div data-demo="csp" data-filter="fc" data-fixed="1"></div>
 </div></section>
 <section class="slide " data-title="Filtering: constraint propagation" aria-label="Filtering: constraint propagation" tabindex="-1"><div class="slide-inner">
@@ -178,7 +178,7 @@ function REMOVE-INCONSISTENT-VALUES(Xi, Xj) returns true iff a value was removed
         then delete x from DOMAIN[Xi]; removed ← true
     return removed</pre></div></div><p class="small">Runtime O(n²d³), can be reduced to O(n²d²) … but detecting all possible future problems is NP-hard (it would solve the CSP).</p>
 </div></section>
-<section class="slide " data-title="Backtracking with arc consistency" aria-label="Backtracking with arc consistency" tabindex="-1"><div style="zoom:0.98;" class="slide-inner">
+<section class="slide " data-title="Backtracking with arc consistency" aria-label="Backtracking with arc consistency" tabindex="-1"><div class="slide-inner fit">
 <p class="kicker">Interactive</p><h2>Backtracking with arc consistency</h2><div data-demo="csp" data-filter="ac3" data-fixed="1"></div>
 </div></section>
 <section class="slide " data-title="Limitations of arc consistency" aria-label="Limitations of arc consistency" tabindex="-1"><div class="slide-inner">
@@ -190,7 +190,7 @@ function REMOVE-INCONSISTENT-VALUES(Xi, Xj) returns true iff a value was removed
 <section class="slide " data-title="Ordering: least constraining value" aria-label="Ordering: least constraining value" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Ordering</p><h2>Ordering: least constraining value</h2><ul><li>Value ordering: <b>least constraining value</b> (LCV)<ul><li>given a choice of variable, choose the least constraining value</li><li>i.e. the one that rules out the fewest values in the remaining variables</li></ul></li><li>Note that it may take some computation to determine this (e.g. rerunning filtering).</li><li>Why least rather than most? We only need one solution, so try the value most likely to leave room for one.</li><li><div class="callout">Combining these ordering ideas makes <b>1000 queens</b> feasible.</div></li></ul>
 </div></section>
-<section class="slide " data-title="Backtracking + forward checking + ordering" aria-label="Backtracking + forward checking + ordering" tabindex="-1"><div style="zoom:0.91;" class="slide-inner">
+<section class="slide " data-title="Backtracking + forward checking + ordering" aria-label="Backtracking + forward checking + ordering" tabindex="-1"><div class="slide-inner fit">
 <p class="kicker">Interactive</p><h2>Backtracking + forward checking + ordering</h2><div data-demo="csp" data-filter="fc"></div>
 </div></section>
 <section class="slide " data-title="Worked example 1" aria-label="Worked example 1" tabindex="-1"><div class="slide-inner">

@@ -82,7 +82,7 @@
 <section class="slide " data-title="Example: traveling in Romania" aria-label="Example: traveling in Romania" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Search problems</p><h2>Example: traveling in Romania</h2><ul><li><b>State space</b>: cities</li><li><b>Successor function</b>: roads — go to an adjacent city with cost = distance</li><li><b>Start state</b>: Arad</li><li><b>Goal test</b>: is state == Bucharest?</li><li><b>Solution?</b> A sequence of roads, e.g. Arad → Sibiu → Fagaras → Bucharest (cost 450).</li></ul>
 </div></section>
-<section class="slide " data-title="Example: traveling in Romania (cont.)" aria-label="Example: traveling in Romania (cont.)" tabindex="-1"><div style="zoom:0.92;" class="slide-inner">
+<section class="slide " data-title="Example: traveling in Romania (cont.)" aria-label="Example: traveling in Romania (cont.)" tabindex="-1"><div class="slide-inner fit">
 <p class="kicker">Search problems</p><h2>Example: traveling in Romania (cont.)</h2><figure class="fig" data-fig="romania"><figcaption>Simplified road map of Romania with distances in km.</figcaption></figure>
 </div></section>
 <section class="slide " data-title="What’s in a state space?" aria-label="What’s in a state space?" tabindex="-1"><div class="slide-inner">
@@ -100,7 +100,7 @@
 <section class="slide " data-title="State-space graphs" aria-label="State-space graphs" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Graphs and search trees</p><h2>State-space graphs</h2><ul><li><b>State-space graph</b>: a mathematical representation of a search problem</li><li><ul><li>nodes are (abstracted) world configurations</li><li>arcs represent successors (action results)</li><li>the goal test is a set of goal nodes (maybe only one)</li></ul></li><li>In a state-space graph, each state occurs <b>only once</b>.</li><li>We can rarely build this full graph in memory (it is too big), but it is a useful idea.</li></ul>
 </div></section>
-<section class="slide " data-title="State-space graphs (cont.)" aria-label="State-space graphs (cont.)" tabindex="-1"><div style="zoom:0.92;" class="slide-inner">
+<section class="slide " data-title="State-space graphs (cont.)" aria-label="State-space graphs (cont.)" tabindex="-1"><div class="slide-inner fit">
 <p class="kicker">Graphs and search trees</p><h2>State-space graphs (cont.)</h2><figure class="fig" data-fig="cs188-graph"><figcaption>A tiny state-space graph for a tiny search problem: S is the start, G the goal.</figcaption></figure>
 </div></section>
 <section class="slide " data-title="Search trees" aria-label="Search trees" tabindex="-1"><div class="slide-inner">
@@ -145,7 +145,7 @@
 <section class="slide " data-title="BFS properties" aria-label="BFS properties" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Breadth-first search</p><h2>BFS properties</h2><ul><li>What nodes does BFS expand? All nodes above the shallowest solution. If its depth is s, search takes time <b>O(b<sup>s</sup>)</b>.</li><li>How much space does the fringe take? Roughly the last tier: <b>O(b<sup>s</sup>)</b>.</li><li>Is it complete? s must be finite if a solution exists, so <b>yes</b>.</li><li>Is it optimal? Only if all step costs are 1 (more on costs later).</li></ul><div class="callout warn">At depth 10 with b = 10, BFS needs about 10<sup>10</sup> nodes — hours of time and 10 terabytes of memory. Memory is the bigger problem.</div>
 </div></section>
-<section class="slide " data-title="Quiz: DFS vs BFS" aria-label="Quiz: DFS vs BFS" tabindex="-1"><div style="zoom:0.96;" class="slide-inner">
+<section class="slide " data-title="Quiz: DFS vs BFS" aria-label="Quiz: DFS vs BFS" tabindex="-1"><div class="slide-inner fit">
 <p class="kicker">Breadth-first search</p><h2>Quiz: DFS vs BFS</h2><ul><li>When will BFS outperform DFS? When the solution is shallow but the tree is deep (or infinite), or when we need the shortest path in steps.</li><li>When will DFS outperform BFS? When solutions are deep and plentiful, and memory is limited: DFS keeps only one path plus siblings.</li></ul><p class="small">Try both on the grid below: BFS spreads out in rings; DFS shoots off in one direction.</p><div data-demo="grid-search" data-algo="bfs" data-preset="maze" data-algos="dfs,bfs"></div>
 </div></section>
 <section class="slide " data-title="Iterative deepening" aria-label="Iterative deepening" tabindex="-1"><div class="slide-inner">
@@ -172,7 +172,7 @@
 <section class="slide " data-title="Uniform cost issues (cont.)" aria-label="Uniform cost issues (cont.)" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Uniform cost search</p><h2>Uniform cost issues (cont.)</h2><figure class="fig" data-fig="contours"><figcaption>UCS expands in rings of equal cost around the start; A* (next topic) stretches them toward the goal.</figcaption></figure>
 </div></section>
-<section class="slide " data-title="Romania: compare the algorithms" aria-label="Romania: compare the algorithms" tabindex="-1"><div style="zoom:0.91;" class="slide-inner">
+<section class="slide " data-title="Romania: compare the algorithms" aria-label="Romania: compare the algorithms" tabindex="-1"><div class="slide-inner fit">
 <p class="kicker">Interactive</p><h2>Romania: compare the algorithms</h2><div data-demo="search" data-graph="romania" data-algo="ucs" data-algos="bfs,dfs,ids,ucs" data-modes="1" data-pickstart="1"></div>
 </div></section>
 <section class="slide " data-title="Grid: DFS, BFS or UCS?" aria-label="Grid: DFS, BFS or UCS?" tabindex="-1"><div class="slide-inner">

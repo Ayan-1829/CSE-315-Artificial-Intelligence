@@ -115,13 +115,13 @@
 <section class="slide " data-title="Steps 3 and 4: aggregation and defuzzification" aria-label="Steps 3 and 4: aggregation and defuzzification" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Fuzzy rules and inference</p><h2>Steps 3 and 4: aggregation and defuzzification</h2><ul><li><b>Aggregation</b>: unify the clipped outputs of all rules into one fuzzy set (take the max at each point).</li><li><b>Defuzzification</b>: turn the aggregate fuzzy set into a single number. The most popular method is the <b>centroid</b> (centre of gravity):</li></ul><div class="formula">COG = Σ x · μ(x) / Σ μ(x)</div><p>With sample points every 10%: COG = [(0 + 10 + 20) × 0.1 + (30 + 40 + 50 + 60) × 0.2 + (70 + 80 + 90 + 100) × 0.5] / [0.1 × 3 + 0.2 × 4 + 0.5 × 4] = 209 / 3.1 = <b>67.4</b>. <b>Risk is 67.4%.</b></p>
 </div></section>
-<section class="slide " data-title="Project risk, interactive" aria-label="Project risk, interactive" tabindex="-1"><div style="zoom:0.91;" class="slide-inner">
+<section class="slide " data-title="Project risk, interactive" aria-label="Project risk, interactive" tabindex="-1"><div class="slide-inner fit">
 <p class="kicker">Interactive</p><h2>Project risk, interactive</h2><div data-demo="fuzzy-risk"></div>
 </div></section>
 <section class="slide " data-title="Fuzzy inference example: a heater" aria-label="Fuzzy inference example: a heater" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Fuzzy rules and inference</p><h2>Fuzzy inference example: a heater</h2><ul><li>Input: room temperature = 18 °C. Output: heater power (0–100%).</li><li>Fuzzy sets for temperature: Cold, Warm. Fuzzy sets for heater power: Low, High.</li><li>Rules: IF temperature is Cold THEN heater power is High; IF temperature is Warm THEN heater power is Low.</li><li><b>1. Fuzzification</b>: μ(Cold) = 0.8, μ(Warm) = 0.2 — 18 °C is 80% cold and 20% warm.</li><li><b>2. Applying rules</b>: Cold (0.8) → High (0.8); Warm (0.2) → Low (0.2).</li><li><b>3. Aggregation</b>: combine Low (0.2) and High (0.8).</li><li><b>4. Defuzzification</b> with centre values Low ≈ 20%, High ≈ 90%: (0.2 × 20 + 0.8 × 90) / (0.2 + 0.8) = 76. <b>At 18 °C, heater power = 76%.</b></li></ul>
 </div></section>
-<section class="slide " data-title="The heater, interactive" aria-label="The heater, interactive" tabindex="-1"><div style="zoom:0.93;" class="slide-inner">
+<section class="slide " data-title="The heater, interactive" aria-label="The heater, interactive" tabindex="-1"><div class="slide-inner fit">
 <p class="kicker">Interactive</p><h2>The heater, interactive</h2><div data-demo="fuzzy-heater"></div>
 </div></section>
 <section class="slide " data-title="Where fuzzy logic is used" aria-label="Where fuzzy logic is used" tabindex="-1"><div class="slide-inner">

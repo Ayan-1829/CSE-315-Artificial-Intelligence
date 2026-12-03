@@ -106,7 +106,7 @@
 <section class="slide " data-title="Bayesian networks" aria-label="Bayesian networks" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Bayesian networks</p><h2>Bayesian networks</h2><ul><li>A <b>Bayesian network</b> is a data structure that represents the dependencies among random variables:</li><li><ul><li>a directed (acyclic) graph</li><li>each node represents a random variable</li><li>an arrow from X to Y means X is a <b>parent</b> of Y</li><li>each node X has a probability distribution <b>P(X | Parents(X))</b></li></ul></li><li>Rain {none, light, heavy} → Maintenance {yes, no} → Train {on time, delayed} → Appointment {attend, miss}, with Rain also a parent of Train.</li></ul>
 </div></section>
-<section class="slide " data-title="Bayesian networks (cont.)" aria-label="Bayesian networks (cont.)" tabindex="-1"><div style="zoom:0.92;" class="slide-inner">
+<section class="slide " data-title="Bayesian networks (cont.)" aria-label="Bayesian networks (cont.)" tabindex="-1"><div class="slide-inner fit">
 <p class="kicker">Bayesian networks</p><h2>Bayesian networks (cont.)</h2><figure class="fig" data-fig="bn-train"><figcaption>The train network.</figcaption></figure>
 </div></section>
 <section class="slide " data-title="The conditional probability tables" aria-label="The conditional probability tables" tabindex="-1"><div class="slide-inner">
@@ -136,7 +136,7 @@
 <section class="slide " data-title="Sampling by hand" aria-label="Sampling by hand" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Worked problem</p><h2>Sampling by hand</h2><ul><li>Evidence A = ¬a and C = ¬c; goal: estimate P(b | ¬a, ¬c).</li><li><b>Rejection</b>: of nine prior samples, s3, s6, s8 and s9 match the evidence; two of them have b, so P(b | ¬a, ¬c) ≈ 2/4 = <b>0.5</b>.</li><li><b>Likelihood weighting</b>: A and C are fixed; each sample’s weight is P(¬a) × P(¬c | B) = (4/5)(2/5) = 0.32 when B = b and (4/5)(3/5) = 0.48 when B = ¬b.</li><li>Five samples: b, ¬b, b, ¬b, b with weights 0.32, 0.48, 0.32, 0.48, 0.32. P(b | ¬a, ¬c) ≈ (3 × 0.32) / (3 × 0.32 + 2 × 0.48) = 0.96 / 1.92 = <b>0.5</b>.</li></ul>
 </div></section>
-<section class="slide " data-title="Uncertainty over time: Markov models" aria-label="Uncertainty over time: Markov models" tabindex="-1"><div style="zoom:0.91;" class="slide-inner">
+<section class="slide " data-title="Uncertainty over time: Markov models" aria-label="Uncertainty over time: Markov models" tabindex="-1"><div class="slide-inner fit">
 <p class="kicker">Markov models</p><h2>Uncertainty over time: Markov models</h2><ul><li>X<sub>t</sub>: the weather at time t.</li><li><b>Markov assumption</b>: the current state depends on only a finite fixed number of previous states (usually just one).</li><li><b>Markov chain</b>: a sequence of random variables where the distribution of each variable follows the Markov assumption.</li><li><b>Transition model</b>: P(X<sub>t+1</sub> | X<sub>t</sub>). Sunny tomorrow given sunny today: 0.8; rainy → sunny: 0.3.</li></ul><figure class="fig" data-fig="markov-chain"><figcaption>A two-state weather chain.</figcaption></figure>
 </div></section>
 <section class="slide " data-title="Markov chain problems" aria-label="Markov chain problems" tabindex="-1"><div class="slide-inner">

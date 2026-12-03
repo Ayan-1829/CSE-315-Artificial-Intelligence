@@ -98,7 +98,9 @@
     popBtn = h('button', { type: 'button', class: 'btn sm bk-menu-btn', id: 'bk-menu-btn', 'aria-haspopup': 'true', 'aria-expanded': 'false', 'aria-controls': 'bk-pop', 'data-bk-t': 'More: theme, pages, feedback', 'data-no-i18n': true, html: IC.menu }, lbl('Menu'));
     pop = h('div', { class: 'bk-pop', id: 'bk-pop', role: 'menu', hidden: true }, groups);
     bar.appendChild(popBtn);
-    bar.parentNode.insertBefore(pop, bar.nextSibling);
+    popBtn.classList.add('bk-bar-b'); iconOnly(popBtn);
+    var host = bar.classList.contains('bk-tools') ? bar.parentNode : bar;
+    host.parentNode.insertBefore(pop, host.nextSibling);
     popBtn.addEventListener('click', function (e) { e.stopPropagation(); openPop(); });
     document.addEventListener('click', function (e) {
       if (pop.hidden || pop.contains(e.target) || popBtn.contains(e.target)) return;
@@ -115,9 +117,29 @@
     window.addEventListener('resize', function () { openPop(false); });
   }
   var take = function (id) { return document.getElementById(id); };
-  /* Language, Full screen and Help stay in the bar (icon + word; only the icon on small screens), before the ☰ menu */
-  function toBar(bar, btns) {
-    btns.forEach(function (b) { if (b) { b.classList.add('bk-bar-b'); bar.appendChild(b); } });
+  /* The bar's tools are icons only, in one group styled like the Slides | Book switch; resting on one shows what it
+     does (data-bk-tip, drawn by book.css). The button's own title becomes that label, and stays in step when another
+     script changes it (lang.js retitles its button when the language changes). */
+  var tipObs = typeof MutationObserver === 'function' ? new MutationObserver(function (ms) {
+    ms.forEach(function (m) { if (m.target.hasAttribute('title')) tipify(m.target); });
+  }) : null;
+  function tipify(b) {
+    var t = (b.hasAttribute('data-bk-t') ? L(b.getAttribute('data-bk-t')) : '') || b.getAttribute('title') || b.getAttribute('aria-label') || (b.textContent || '').trim();
+    if (!t) return;
+    b.setAttribute('data-bk-tip', t);
+    if (!b.hasAttribute('aria-label') || b.dataset.bkAria) { b.setAttribute('aria-label', t); b.dataset.bkAria = '1'; }
+    b.removeAttribute('title');   /* no second, browser-drawn tooltip */
+  }
+  function iconOnly(b) {
+    if (!b) return;
+    tipify(b);
+    if (tipObs) tipObs.observe(b, { attributes: true, attributeFilter: ['title'] });
+  }
+  function toolGroup(bar, btns) {
+    var g = h('div', { class: 'bk-seg bk-tools', role: 'group', 'aria-label': 'Tools' });
+    btns.forEach(function (b) { if (b) { b.classList.add('bk-bar-b'); g.appendChild(b); iconOnly(b); } });
+    bar.appendChild(g);
+    return g;
   }
   var pageLink = function (p) { return h('a', { class: 'bk-link', href: url(p.f), role: 'menuitem' }, p.t); };
 
@@ -146,13 +168,14 @@
     (D.pages || []).forEach(function (p) {
       if (navHrefs.indexOf(new URL(url(p.f), location.href).href) < 0) more.push(pageLink(p));
     });
+    var bookLink = null;
     if (D.chapters.length) {
       var last = store.get(K_LAST);
       var first = D.chapters.some(function (c) { return c.f === last; }) ? last : D.chapters[0].f;
-      tools.insertBefore(h('a', { class: 'btn sm bk-book-link', href: url(first) + '?view=book', 'data-bk-t': 'Read as a book: the whole chapter on one page', 'data-no-i18n': true, html: IC.book }, lbl('Book view')), tools.firstChild);
+      bookLink = h('a', { class: 'btn sm bk-book-link', href: url(first) + '?view=book', 'data-bk-t': 'Read as a book: the whole chapter on one page', 'data-no-i18n': true, html: IC.book }, lbl('Book view'));
     }
-    toBar(tools, [take('btn-lang'), take('btn-help')]);
-    buildMenu(tools, [section('Pages', more), section('Settings', [take('btn-theme')]), section('Feedback', [take('btn-feedback')])]);
+    var group = toolGroup(tools, [bookLink, take('btn-lang'), take('btn-help')]);
+    buildMenu(group, [section('Pages', more), section('Settings', [take('btn-theme')]), section('Feedback', [take('btn-feedback')])]);
   }
 
   function deckPage() {
@@ -340,8 +363,9 @@
     var settings = [take('btn-theme'), listBtn];
     var pages = [h('a', { class: 'bk-link', href: url('index.html'), role: 'menuitem' }, lbl('All chapters'))].concat((D.pages || []).slice(1).map(pageLink));
     actions.insertBefore(seg, actions.firstChild);
-    toBar(actions, [take('btn-lang'), take('btn-fs'), take('btn-help')]);
-    buildMenu(actions, [section('Settings', settings), section('Pages', pages), section('Feedback', [take('btn-feedback')])]);
+    [bSlides, bBook].forEach(iconOnly);
+    var group = toolGroup(actions, [take('btn-lang'), take('btn-fs'), take('btn-help')]);
+    buildMenu(group, [section('Settings', settings), section('Pages', pages), section('Feedback', [take('btn-feedback')])]);
 
     /* ---- switching ---- */
     var on = false, spied = 1;

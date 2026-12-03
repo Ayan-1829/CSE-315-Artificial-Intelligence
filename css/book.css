@@ -5,11 +5,6 @@
 /* ---------- ☰ menu ---------- */
 :root{--bk-ff:var(--f-ui,var(--f-head,Georgia,'Times New Roman',serif))}
 .bk-menu-btn,.bk-book-link{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
-/* Language, Full screen and Help, moved out of the ☰ menu into the bar: icon + word, only the icon on small screens */
-.bk-bar-b{display:inline-flex!important;align-items:center;gap:7px;white-space:nowrap;flex:none}
-.bk-bar-b .btn-ic{width:17px;height:17px;flex:none}
-:is(.deck-actions,.head-tools,body) .bk-bar-b>span{display:inline!important;position:static!important;width:auto!important;height:auto!important;overflow:visible!important;clip:auto!important}
-:is(.deck-actions,.head-tools,body) .bk-bar-b{padding-left:10px!important;padding-right:10px!important;min-width:0!important}
 .bk-menu-btn .btn-ic,.bk-book-link .btn-ic{width:17px;height:17px}
 a.bk-book-link{text-decoration:none}
 .bk-pop{position:fixed;z-index:1000;width:min(290px,calc(100vw - 16px));max-height:calc(100vh - 80px);overflow:auto;
@@ -29,7 +24,36 @@ a.bk-book-link{text-decoration:none}
 .bk-pop .btn.help-fab,.bk-pop .btn.fb-fab{position:static}
 
 /* ---------- Slides | Book switch (deck bar) ---------- */
-.bk-seg{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden;flex:none}
+.bk-seg{display:inline-flex;border:1px solid var(--line);border-radius:4px;flex:none;background:var(--sheet)}
+.bk-seg>:first-child{border-top-left-radius:3px;border-bottom-left-radius:3px}
+.bk-seg>:last-child{border-top-right-radius:3px;border-bottom-right-radius:3px}
+.bk-seg+.bk-seg{margin-left:8px}
+/* the bar's tools (Language, Full screen, Help, ☰ / Book view on other pages): icons only, styled like the Slides | Book switch */
+.bk-tools>.bk-bar-b{display:inline-flex!important;align-items:center;justify-content:center;gap:0;margin:0!important;min-width:36px!important;height:auto;
+  padding:6px 10px!important;border:0!important;border-radius:0;box-shadow:none!important;background:var(--sheet)!important;color:var(--ink-2)!important;
+  font:inherit;line-height:1;text-decoration:none;cursor:pointer}
+.bk-tools>.bk-bar-b+.bk-bar-b{border-left:1px solid var(--line)!important}
+.bk-tools>.bk-bar-b:hover,.bk-tools>.bk-bar-b[aria-expanded="true"]{background:var(--sheet-2)!important;color:var(--ink)!important}
+.bk-tools>.bk-bar-b[aria-pressed="true"]:not(#btn-theme):not(#btn-lang){background:var(--ac-soft,var(--sheet-2))!important;color:var(--ac-ink,var(--ink))!important}
+.bk-tools>.bk-bar-b .btn-ic{width:17px!important;height:17px!important;flex:none;margin:0!important}
+.bk-tools>.bk-bar-b>span,.bk-seg-b>span{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap;padding:0!important;margin:0!important}
+.bk-seg-b{padding:6px 10px;min-width:38px;justify-content:center}
+/* the label shown on hover or keyboard focus */
+[data-bk-tip]{position:relative}
+[data-bk-tip]::after{content:attr(data-bk-tip);position:absolute;z-index:80;top:calc(100% + 9px);left:50%;transform:translate(-50%,-3px);
+  padding:6px 10px;border-radius:4px;background:var(--ink,#1d2330);color:var(--sheet,#fff);font:600 13.5px/1.3 var(--f-ui,var(--f-body,system-ui));
+  letter-spacing:0;text-transform:none;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.18);opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .12s .25s,transform .12s .25s,visibility 0s .37s}
+[data-bk-tip]:hover::after,[data-bk-tip]:focus-visible::after{opacity:1;visibility:visible;transform:translate(-50%,0);transition-delay:.25s,.25s,0s}
+.bk-seg>[data-bk-tip]:last-child::after{left:auto;right:0;transform:translate(0,-3px)}
+.bk-seg>[data-bk-tip]:last-child:hover::after,.bk-seg>[data-bk-tip]:last-child:focus-visible::after{transform:none}
+:lang(bn) [data-bk-tip]::after,[data-lang="bn"] [data-bk-tip]::after{font-family:'Noto Sans Bengali',var(--f-ui,system-ui)}
+/* Previous / Next under the slides, in the same style */
+.deck-foot #prev,.deck-foot #next{display:inline-flex;align-items:center;justify-content:center;min-width:110px;padding:8px 16px!important;border:1px solid var(--line)!important;
+  border-radius:4px!important;box-shadow:none!important;background:var(--sheet)!important;color:var(--ink-2)!important;font-weight:600}
+.deck-foot #prev:hover:not(:disabled),.deck-foot #next:hover:not(:disabled){background:var(--sheet-2)!important;color:var(--ink)!important}
+.deck-foot #next{background:var(--ac-soft,var(--sheet-2))!important;color:var(--ac-ink,var(--ink))!important;border-color:color-mix(in srgb,var(--ac,var(--accent)) 45%,var(--line))!important}
+.deck-foot #prev:disabled,.deck-foot #next:disabled{opacity:.45;cursor:default}
 .bk-seg-b{display:inline-flex;align-items:center;gap:6px;border:0;margin:0;padding:6px 11px;background:var(--sheet);color:var(--ink-2);
   font:600 14px var(--bk-ff);cursor:pointer;line-height:1.2}
 .bk-seg-b+.bk-seg-b{border-left:1px solid var(--line)}
@@ -40,6 +64,7 @@ a.bk-book-link{text-decoration:none}
   border:1px solid transparent;border-radius:4px;background:none;color:var(--ink-2);cursor:pointer}
 .bk-side-btn:hover,.bk-side-btn:focus-visible{background:var(--sheet-2);border-color:var(--line);color:var(--ink)}
 .bk-side-btn .btn-ic{width:20px;height:20px}
+@media (min-width:901px){.bk-side-btn{display:none!important}}
 /* the handle on the line between the sidebar and the page */
 .book-on .bk-rail{display:block;position:fixed;z-index:31;top:var(--bk-top,56px);bottom:0;left:var(--bk-toc-w,300px);width:14px;margin:0 0 0 -7px;padding:0;
   border:0;background:none;cursor:col-resize;cursor:pointer}
@@ -53,12 +78,9 @@ a.bk-book-link{text-decoration:none}
 .book-on .bk-rail.closed .bk-knob{left:14px}
 .book-on .bk-rail.closed .bk-knob svg{transform:rotate(180deg)}
 .deck-actions{align-items:center}
-@media (max-width:1180px){
-  :is(.deck-actions,.head-tools,body) .bk-bar-b>span{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap}
-  :is(.deck-actions,.head-tools,body) .bk-bar-b{padding-left:8px!important;padding-right:8px!important;min-width:36px!important;justify-content:center}
-}
 @media (max-width:700px){
-  .bk-seg-b{padding:7px 8px}
+  .bk-seg-b,.bk-tools>.bk-bar-b{padding:7px 8px!important;min-width:34px!important}
+  .deck-foot #prev,.deck-foot #next{min-width:0;padding:8px 12px!important}
   .bk-seg-b span,.bk-menu-btn span,.bk-book-link span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 }
 
@@ -98,8 +120,8 @@ body.deck-page.book-on{display:block;height:auto;min-height:100vh;overflow:visib
 .bk-exp:hover{background:var(--sheet-2);color:var(--ink)}
 .bk-exp svg{transition:transform .15s}
 .bk-ch.open>.bk-ch-row .bk-exp svg,.bk-g.open>.bk-g-row .bk-exp svg{transform:rotate(90deg)}
-.bk-ch-a{flex:1;min-width:0;display:flex!important;gap:8px;align-items:baseline;padding:4px 6px;font-weight:600;color:var(--ink)!important}
-.bk-ch.cur>.bk-ch-row .bk-ch-a{color:var(--ac-ink,var(--ac))!important}
+.bk-ch-a{flex:1;min-width:0;display:flex!important;gap:8px;align-items:baseline;padding:4px 6px;font-weight:400;color:var(--ink)!important}
+.bk-ch.cur>.bk-ch-row .bk-ch-a{color:var(--ac-ink,var(--ac))!important;font-weight:700}
 .bk-n{flex:none;min-width:22px;font-size:14px;color:var(--ink-3);font-variant-numeric:tabular-nums}
 .bk-gs{display:none;margin:2px 0 8px 14px!important;border-left:1px solid var(--line)}
 .bk-ch.open>.bk-gs{display:block}
@@ -107,7 +129,7 @@ body.deck-page.book-on{display:block;height:auto;min-height:100vh;overflow:visib
 .bk-g-row{display:flex;align-items:flex-start;gap:0}
 .bk-g-row>.bk-exp{width:22px;height:30px}
 .bk-exp-sp{flex:none;width:22px}
-.bk-g-a{flex:1;min-width:0;display:grid!important;grid-template-columns:auto 1fr;column-gap:7px;align-items:baseline;padding:4px 8px 4px 4px;font-weight:600;color:var(--ink-2)}
+.bk-g-a{flex:1;min-width:0;display:grid!important;grid-template-columns:auto 1fr;column-gap:7px;align-items:baseline;padding:4px 8px 4px 4px;font-weight:400;color:var(--ink-2)}
 .bk-g-a .bk-n,.bk-is a .bk-n{min-width:0;font-weight:500}
 .bk-is{display:none;margin:0 0 6px 22px!important}
 .bk-g.open>.bk-is{display:block}
@@ -179,3 +201,22 @@ body.deck-page.book-on{display:block;height:auto;min-height:100vh;overflow:visib
   .bk-pop,.bk-menu-btn,.bk-seg,.bk-side-btn,.bk-rail,.book-on .bk-toc,.bk-slno,.bk-end,body:not(.book-on) .bk-topic{display:none!important}
   .book-on .deck{padding-left:0}
 }
+
+/* ===== in-slide controls: same quiet segmented look as the Slides | Book switch =====
+   :where() keeps these at the weight of the site's plain .btn/.seg rules, so on/pri/right/wrong
+   and game-specific styles (dark game bars, etc.) still win. */
+:where(.slide) .btn{border:1px solid var(--line);border-radius:4px;background:var(--sheet);color:var(--ink-2);font-family:var(--bk-ff);font-weight:600;box-shadow:none}
+:where(.slide) .btn:where(:not(.on,.pri,.right,.wrong,.gm-close)):hover{background:var(--sheet-2);color:var(--ink);border-color:color-mix(in srgb,var(--ink-3) 55%,var(--line))}
+:where(.slide) .seg{border:1px solid var(--line);border-radius:4px;background:var(--sheet)}
+:where(.slide) .seg button{color:var(--ink-2);font-family:var(--bk-ff);font-weight:600;border-right-color:var(--line)}
+:where(.slide) .seg button:where(:not(.on)):hover{background:var(--sheet-2);color:var(--ink)}
+:where(.slide) .seg button.on{background:var(--ac-soft,var(--sheet-2));color:var(--ac-ink,var(--ink))}
+
+/* ===== slides that only just overflow (marked .fit by paginate.py): same font size as every other
+   slide, tighter vertical rhythm instead of the old per-slide zoom ===== */
+body.deck-page .slide-inner.fit :where(p,li,dd,dt,.callout,.ans,.lead,td,th){line-height:1.3!important}
+body.deck-page .slide-inner.fit :where(p,ul,ol,.callout,figure,pre,table,.cols,.vs){margin-top:.3em!important;margin-bottom:.45em!important}
+body.deck-page .slide-inner.fit :where(li){margin-bottom:.04em!important}
+body.deck-page .slide-inner.fit :where(h2){margin-bottom:.25em!important}
+body.deck-page .slide-inner.fit :where(h3,h4){margin-top:.45em!important;margin-bottom:.2em!important}
+body.deck-page .slide:has(>.slide-inner.fit){padding-bottom:6px}

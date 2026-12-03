@@ -70,7 +70,7 @@
 <section class="slide " data-title="Local search" aria-label="Local search" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Local search</p><h2>Local search</h2><div class="vs"><div><h4>Tree search</h4><ul><li>keeps unexplored alternatives on the fringe</li><li>ensures completeness</li><li>returns a path</li></ul></div><div><h4>Local search</h4><ul><li>improve a <b>single option</b> until you can’t make it better (no fringe!)</li><li>new successor function: <b>local changes</b></li><li>returns a state, not a path</li></ul></div></div><ul><li>Generally much faster and more memory-efficient (constant memory), but <b>incomplete and suboptimal</b>.</li><li>Ideal for <b>optimization</b> problems where only the final state matters: 8-queens, scheduling, circuit layout, the travelling salesperson.</li></ul>
 </div></section>
-<section class="slide " data-title="Hill climbing" aria-label="Hill climbing" tabindex="-1"><div style="zoom:0.95;" class="slide-inner">
+<section class="slide " data-title="Hill climbing" aria-label="Hill climbing" tabindex="-1"><div class="slide-inner fit">
 <p class="kicker">Hill climbing</p><h2>Hill climbing</h2><ul><li>Simple, general idea<ul><li>start wherever</li><li>repeat: move to the best neighbouring state</li><li>if no neighbour is better than the current state, quit</li></ul></li><li>Hill climbing is a heuristic search algorithm from the family of local search methods: it looks for an optimal (or near-optimal) solution by <b>incrementally improving</b> a solution with local changes and evaluating their merit.</li><li>Its simplicity, intuitive logic and adaptability make it a go-to method — a bit like climbing a mountain in thick fog, with no memory of where you have been.</li><li>What’s bad about this approach? Complete? <b>No</b>. Optimal? <b>No</b>.</li></ul><pre class="code nonum pseudo small-code" data-hl="1">function HILL-CLIMBING(problem) returns a state that is a local maximum
     current ← MAKE-NODE(problem.INITIAL-STATE)
     loop do
@@ -87,10 +87,10 @@
 <section class="slide " data-title="Hill-climbing quiz" aria-label="Hill-climbing quiz" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Interactive</p><h2>Hill-climbing quiz</h2><p>Starting from different places, where do you end up? Click a bar to choose the start (try states near 5, 30 and 62).</p>
 </div></section>
-<section class="slide " data-title="Hill-climbing quiz (cont.)" aria-label="Hill-climbing quiz (cont.)" tabindex="-1"><div style="zoom:0.91;" class="slide-inner">
+<section class="slide " data-title="Hill-climbing quiz (cont.)" aria-label="Hill-climbing quiz (cont.)" tabindex="-1"><div class="slide-inner fit">
 <p class="kicker">Interactive</p><h2>Hill-climbing quiz (cont.)</h2><div data-demo="hill-climb" data-method="hc" data-start="5" data-fixed="1"></div>
 </div></section>
-<section class="slide " data-title="Play: fix the 8 queens" aria-label="Play: fix the 8 queens" tabindex="-1"><div style="zoom:0.91;" class="slide-inner">
+<section class="slide " data-title="Play: fix the 8 queens" aria-label="Play: fix the 8 queens" tabindex="-1"><div class="slide-inner fit">
 <p class="kicker">Play first</p><h2>Play: fix the 8 queens</h2><div data-demo="queens" data-mode="climb"></div>
 </div></section>
 <section class="slide " data-title="Hill climbing on 8-queens" aria-label="Hill climbing on 8-queens" tabindex="-1"><div class="slide-inner">
@@ -110,7 +110,7 @@
 <section class="slide " data-title="Simulated annealing: the guarantee" aria-label="Simulated annealing: the guarantee" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Simulated annealing</p><h2>Simulated annealing: the guarantee</h2><ul><li>Theoretical guarantee: stationary distribution p(x) ∝ e<sup>E(x)/kT</sup>.</li><li>If T is decreased slowly enough, it will converge to the optimal state!</li><li>Is this an interesting guarantee?<ul><li>Sounds like magic, but reality is reality:</li><li>the more downhill steps you need to escape a local optimum, the less likely you are to ever make them all in a row</li><li>people think hard about ridge operators which let you jump around the space in better ways</li></ul></li><li>Simulated annealing is widely used for large optimization problems: VLSI layout, airline scheduling.</li></ul>
 </div></section>
-<section class="slide " data-title="Compare the methods" aria-label="Compare the methods" tabindex="-1"><div style="zoom:0.91;" class="slide-inner">
+<section class="slide " data-title="Compare the methods" aria-label="Compare the methods" tabindex="-1"><div class="slide-inner fit">
 <p class="kicker">Interactive</p><h2>Compare the methods</h2><div data-demo="hill-climb" data-method="sa" data-start="5"></div>
 </div></section>
 <section class="slide " data-title="Local beam search" aria-label="Local beam search" tabindex="-1"><div class="slide-inner">
@@ -119,7 +119,7 @@
 <section class="slide " data-title="What are genetic algorithms (GAs)?" aria-label="What are genetic algorithms (GAs)?" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Genetic algorithms</p><h2>What are genetic algorithms (GAs)?</h2><ul><li>Genetic algorithms are search and optimization techniques based on <b>Darwin’s principle of natural selection</b>.</li><li>A variant of stochastic beam search in which successors are generated by <b>combining two parents</b> rather than modifying one state.</li><li>They keep a population of candidate solutions and let the fittest survive and reproduce.</li></ul>
 </div></section>
-<section class="slide " data-title="Working mechanism of GAs" aria-label="Working mechanism of GAs" tabindex="-1"><div style="zoom:0.98;" class="slide-inner">
+<section class="slide " data-title="Working mechanism of GAs" aria-label="Working mechanism of GAs" tabindex="-1"><div class="slide-inner fit">
 <p class="kicker">Genetic algorithms</p><h2>Working mechanism of GAs</h2><figure class="fig" data-fig="ga-cycle"><figcaption>Begin: initialize the population (T = 0); evaluate; if not optimal, select, cross over and mutate, then T = T + 1.</figcaption></figure>
 </div></section>
 <section class="slide " data-title="Working mechanism of GAs (cont.)" aria-label="Working mechanism of GAs (cont.)" tabindex="-1"><div class="slide-inner">
@@ -146,7 +146,7 @@
 <section class="slide " data-title="Selection" aria-label="Selection" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Genetic algorithms</p><h2>Selection</h2><div class="cols "><div><ul><li>Decides which individuals in the population create offspring for the next generation.</li><li>Purpose: emphasize fitter individuals in the hope that their offspring are fitter still.</li><li>“Selects the best, discards the rest”: identify the good solutions, make multiple copies of them, and eliminate bad ones, while keeping the population size constant.</li><li>Common methods: <b>fitness-proportional (roulette wheel)</b>, tournament, rank selection.</li></ul></div><div><div class="scrollx"><table class="doc"><thead><tr><th>Individual (8-queens)</th><th>Fitness</th><th>Selection probability</th></tr></thead><tbody><tr><td>24748552</td><td>24</td><td>24/78 = 31%</td></tr><tr><td>32752411</td><td>23</td><td>23/78 = 29%</td></tr><tr><td>24415124</td><td>20</td><td>20/78 = 26%</td></tr><tr><td>32543213</td><td>11</td><td>11/78 = 14%</td></tr></tbody></table></div><p class="small">Roulette-wheel selection gives each individual a share of the wheel in proportion to its fitness.</p></div></div>
 </div></section>
-<section class="slide " data-title="Crossover" aria-label="Crossover" tabindex="-1"><div style="zoom:0.91;" class="slide-inner">
+<section class="slide " data-title="Crossover" aria-label="Crossover" tabindex="-1"><div class="slide-inner fit">
 <p class="kicker">Genetic algorithms</p><h2>Crossover</h2><ul><li>The process in which two chromosomes combine their genetic material to produce a new offspring with characteristics of both.</li><li>Two strings are picked from the mating pool at random to cross over.</li><li>The method depends on the encoding (e.g. special crossover for TSP permutations so that each city appears once).</li></ul><div class="scrollx"><table class="doc"><thead><tr><th></th><th>Single-point crossover</th><th></th></tr></thead><tbody><tr><td>Chromosome 1</td><td>11011 | 00100110110</td><td></td></tr><tr><td>Chromosome 2</td><td>11011 | 11000011110</td><td></td></tr><tr><td>Offspring 1</td><td>11011 | 11000011110</td><td></td></tr><tr><td>Offspring 2</td><td>11011 | 00100110110</td><td></td></tr></tbody></table></div><div class="scrollx"><table class="doc"><thead><tr><th></th><th>Two-point crossover</th></tr></thead><tbody><tr><td>Chromosome 1</td><td>11011 | 00100 | 110110</td></tr><tr><td>Chromosome 2</td><td>10101 | 11000 | 011110</td></tr><tr><td>Offspring 1</td><td>10101 | 00100 | 011110</td></tr><tr><td>Offspring 2</td><td>11011 | 11000 | 110110</td></tr></tbody></table></div>
 </div></section>
 <section class="slide " data-title="Crossover and mutation, interactive" aria-label="Crossover and mutation, interactive" tabindex="-1"><div class="slide-inner">
@@ -158,7 +158,7 @@
 <section class="slide " data-title="Example: N-queens" aria-label="Example: N-queens" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Genetic algorithms</p><h2>Example: N-queens</h2><ul><li>Why does crossover make sense here? Each half of the string places the queens in some columns; a good left half and a good right half can combine into a good board.</li><li>When wouldn’t it make sense? If neighbouring genes are unrelated, crossover just mixes noise.</li><li>What would mutation be? Move one queen to a random row in its column.</li><li>What would a good fitness function be? The number of non-attacking pairs (28 for a solution).</li></ul>
 </div></section>
-<section class="slide " data-title="Example: N-queens (cont.)" aria-label="Example: N-queens (cont.)" tabindex="-1"><div style="zoom:0.91;" class="slide-inner">
+<section class="slide " data-title="Example: N-queens (cont.)" aria-label="Example: N-queens (cont.)" tabindex="-1"><div class="slide-inner fit">
 <p class="kicker">Genetic algorithms</p><h2>Example: N-queens (cont.)</h2><div data-demo="ga-queens"></div>
 </div></section>
 <section class="slide " data-title="Worked example 1" aria-label="Worked example 1" tabindex="-1"><div class="slide-inner">
