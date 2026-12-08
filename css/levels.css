@@ -39,6 +39,14 @@ a[data-lv-deck="3"] b::after,a[data-lv-deck="3"]:not(:has(b))::after{content:'Ex
   font:700 11px/1.4 var(--bk-ff,var(--f-ui,var(--f-head,Georgia,serif)));letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);vertical-align:.15em}
 html[data-lang="bn"] a[data-lv-deck="3"] b::after,html[data-lang="bn"] a[data-lv-deck="3"]:not(:has(b))::after{content:'বিশেষজ্ঞ';text-transform:none;letter-spacing:0}
 
+/* "new" dots (levels.js NEWS / data-new): a small red circle on a new feature until the reader has seen it */
+.nd-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#E5322D;box-shadow:0 0 0 2px var(--sheet,#fff);
+  vertical-align:middle;margin-left:6px;font-style:normal;pointer-events:none}
+.bk-sec-h>.nd-dot{vertical-align:1px}
+#bk-menu-btn>.nd-dot,.bk-bar-b>.nd-dot{position:absolute;top:3px;right:3px;margin:0}
+@media (prefers-reduced-motion:no-preference){#bk-menu-btn>.nd-dot{animation:nd-pulse 2s ease-out 1s 3}}
+@keyframes nd-pulse{0%{box-shadow:0 0 0 2px var(--sheet,#fff),0 0 0 2px rgba(229,50,45,.55)}100%{box-shadow:0 0 0 2px var(--sheet,#fff),0 0 0 9px rgba(229,50,45,0)}}
+
 /* ---- tables (_tools/levels/tables.css, appended to levels.css by apply.py) ----
    1. Same Georgia as the rest of the text (cells used IBM Plex Mono). <code> inside a cell keeps its own font, and the
       LaTeX page previews (.tx-tab) keep Latin Modern on purpose. Georgia's figures are old-style; tabular-nums keeps

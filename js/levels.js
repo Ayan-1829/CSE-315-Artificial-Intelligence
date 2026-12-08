@@ -123,6 +123,7 @@
     wrap.className = 'lv-ctl';
     wrap.setAttribute('role', 'radiogroup');
     wrap.setAttribute('aria-label', L('Learning level'));
+    wrap.setAttribute('data-new', 'levels');
     [1, 2, 3].forEach(function (n) {
       var b = document.createElement('button');
       b.type = 'button';
@@ -171,5 +172,73 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', footNote); else footNote();
 
-  window.LV = { level: lv, name: NAMES[lv], set: setLevel, control: control, toVis: toVis, label: L };
+  /* ---- "new" dots (user, 2026-12-08: "For any new updates, use small red circular notification on the area") ----
+     A small red dot marks a new feature until the reader has seen it. NEWS lists each feature with the last day it
+     counts as new; mark its place with data-new="<key>" (the Level switch is marked here). The ☰ button carries a dot
+     while its menu holds an unseen feature; opening the menu and closing it again (or clicking the marked item) counts
+     as seen, remembered per course in this browser. To announce a later update, add a key and put data-new on it. */
+  var NEWS = { levels: '2027-03-08' };
+  var NK = 'course-new-seen:' + ROOTP;
+  function seenList() { try { return JSON.parse(localStorage.getItem(NK) || '[]') || []; } catch (e) { return []; } }
+  function isNew(k) {
+    var u = NEWS[k];
+    return !!u && Date.now() <= new Date(u + 'T23:59:59').getTime() && seenList().indexOf(k) < 0;
+  }
+  function markSeen(keys) {
+    var s = seenList(), ch = false;
+    keys.forEach(function (k) { if (k && s.indexOf(k) < 0) { s.push(k); ch = true; } });
+    if (ch) try { localStorage.setItem(NK, JSON.stringify(s)); } catch (e) { /* ignore */ }
+  }
+  function dot(el, on) {
+    var d = el.querySelector(':scope > i.nd-dot');
+    if (on && !d) {
+      d = document.createElement('i');
+      d.className = 'nd-dot';
+      d.setAttribute('aria-hidden', 'true');
+      el.appendChild(d);
+    } else if (!on && d) d.parentNode.removeChild(d);
+    el.classList.toggle('nd-on', !!on);
+  }
+  function paintNew() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-new]'), function (el) {
+      var on = isNew(el.getAttribute('data-new'));
+      /* in the ☰ menu the dot sits after the section's heading ("LEVEL ●") */
+      var sec = el.closest && el.closest('.bk-sec'), h = sec && sec.querySelector('.bk-sec-h');
+      if (h) { dot(h, on); el.classList.toggle('nd-on', on); } else dot(el, on);
+    });
+    var btn = document.getElementById('bk-menu-btn'), pop = document.getElementById('bk-pop');
+    if (btn && pop) dot(btn, !!pop.querySelector('[data-new].nd-on'));
+  }
+  var hooked = false;
+  function hookMenu() {
+    var btn = document.getElementById('bk-menu-btn'), pop = document.getElementById('bk-pop');
+    if (!btn || !pop || hooked) return !!hooked;
+    hooked = true;
+    var wasOpen = false;
+    new MutationObserver(function () {
+      var open = btn.getAttribute('aria-expanded') === 'true';
+      if (wasOpen && !open) {
+        markSeen(Array.prototype.map.call(pop.querySelectorAll('[data-new].nd-on'), function (el) { return el.getAttribute('data-new'); }));
+        paintNew();
+      }
+      wasOpen = open;
+    }).observe(btn, { attributes: true, attributeFilter: ['aria-expanded'] });
+    paintNew();
+    return true;
+  }
+  document.addEventListener('click', function (e) {
+    var el = e.target && e.target.closest && e.target.closest('[data-new]');
+    if (el) { markSeen([el.getAttribute('data-new')]); paintNew(); }
+  }, true);
+  function startNew() {
+    paintNew();
+    if (hookMenu() || typeof MutationObserver !== 'function') return;
+    /* book.js builds the ☰ menu after this script has run */
+    var mo = new MutationObserver(function () { if (hookMenu()) mo.disconnect(); });
+    mo.observe(document.body, { childList: true, subtree: true });
+    setTimeout(function () { mo.disconnect(); }, 10000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startNew); else startNew();
+
+  window.LV = { level: lv, name: NAMES[lv], set: setLevel, control: control, toVis: toVis, label: L, paintNew: paintNew };
 })();
