@@ -2,13 +2,13 @@
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
   padding-bottom:env(safe-area-inset-bottom,0px);
-  --paper:#F7F5F6; --sheet:#FFFFFF; --sheet-2:#F2ECEE; --line:#E2D7DB; --grid:rgba(110,20,45,.045);
-  --ink:#24141A; --ink-2:#4F3C44; --ink-3:#6B5862;
-  --blue:#A2243F; --blue-2:#71142B; --blue-soft:#F6E0E5; --on-ink:#FFFFFF;
-  --hi:#C23A57; --lo:#BBA0A8;
+  --paper:#F6F7F9; --sheet:#FFFFFF; --sheet-2:#EEF1F4; --line:#D9DEE5; --grid:rgba(30,41,59,.045);
+  --ink:#172030; --ink-2:#3D4757; --ink-3:#5B6576;
+  --blue:#334E68; --blue-2:#1F3347; --blue-soft:#E1E8F0; --on-ink:#FFFFFF;
+  --hi:#4A6A8C; --lo:#A3AEBD;
   --mark:#C2560C; --mark-soft:#FCE6D6; --ok:#1D7A3E; --ok-soft:#DDF2E3; --bad:#B42318; --bad-soft:#FBE3E0;
-  --ac:#A2243F; --ac-soft:#F8E4E8; --ac-ink:#7C1730;
-  --accent:#0B7A73; --accent-ink:#065B55; --accent-soft:#D8F1EE;
+  --ac:#334E68; --ac-soft:#E6EBF1; --ac-ink:#22384E;
+  --accent:#B45309; --accent-ink:#8A3F06; --accent-soft:#FDEBD3;
   --f-head:Georgia,'Times New Roman',Times,serif;
   --f-body:Georgia,'Times New Roman',Times,serif;
   --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
@@ -17,23 +17,23 @@
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --paper:#140B0F; --sheet:#1E1218; --sheet-2:#2A1820; --line:#432A34; --grid:rgba(255,140,170,.05);
-      --ink:#F4E9ED; --ink-2:#CBB5BE; --ink-3:#A68F99;
-      --blue:#FF9FB4; --blue-2:#FFC4D1; --blue-soft:#40172A; --on-ink:#140B0F;
-      --hi:#E2607F; --lo:#6E4E5A;
+    --paper:#0E1218; --sheet:#161C24; --sheet-2:#1F2731; --line:#2F3A47; --grid:rgba(148,163,184,.05);
+      --ink:#E8EDF3; --ink-2:#B7C1CD; --ink-3:#8D99A8;
+      --blue:#9FB7D4; --blue-2:#C7D6E8; --blue-soft:#1F2E42; --on-ink:#0E1218;
+      --hi:#7F9CC0; --lo:#4B5767;
       --mark:#F59E62; --mark-soft:rgba(245,158,98,.2); --ok:#6BD49A; --ok-soft:rgba(107,212,154,.14); --bad:#F7867A; --bad-soft:rgba(247,134,122,.16);
-      --ac:#C8435F; --ac-soft:rgba(255,159,180,.13); --ac-ink:#FFB5C5;
-      --accent:#4FD1C5; --accent-ink:#8FE6DD; --accent-soft:rgba(79,209,197,.15);
+      --ac:#5E7A9C; --ac-soft:rgba(159,183,212,.13); --ac-ink:#BFD0E4;
+      --accent:#F5A54A; --accent-ink:#FBC98A; --accent-soft:rgba(245,165,74,.15);
   }
 }
 :root[data-theme="dark"]{
-  --paper:#140B0F; --sheet:#1E1218; --sheet-2:#2A1820; --line:#432A34; --grid:rgba(255,140,170,.05);
-    --ink:#F4E9ED; --ink-2:#CBB5BE; --ink-3:#A68F99;
-    --blue:#FF9FB4; --blue-2:#FFC4D1; --blue-soft:#40172A; --on-ink:#140B0F;
-    --hi:#E2607F; --lo:#6E4E5A;
+  --paper:#0E1218; --sheet:#161C24; --sheet-2:#1F2731; --line:#2F3A47; --grid:rgba(148,163,184,.05);
+    --ink:#E8EDF3; --ink-2:#B7C1CD; --ink-3:#8D99A8;
+    --blue:#9FB7D4; --blue-2:#C7D6E8; --blue-soft:#1F2E42; --on-ink:#0E1218;
+    --hi:#7F9CC0; --lo:#4B5767;
     --mark:#F59E62; --mark-soft:rgba(245,158,98,.2); --ok:#6BD49A; --ok-soft:rgba(107,212,154,.14); --bad:#F7867A; --bad-soft:rgba(247,134,122,.16);
-    --ac:#C8435F; --ac-soft:rgba(255,159,180,.13); --ac-ink:#FFB5C5;
-    --accent:#4FD1C5; --accent-ink:#8FE6DD; --accent-soft:rgba(79,209,197,.15);
+    --ac:#5E7A9C; --ac-soft:rgba(159,183,212,.13); --ac-ink:#BFD0E4;
+    --accent:#F5A54A; --accent-ink:#FBC98A; --accent-soft:rgba(245,165,74,.15);
 }
 
 *,*::before,*::after{box-sizing:border-box}
@@ -1545,7 +1545,7 @@ svg.al-svg{width:auto;max-width:100%;height:auto}
    .gm-bar  (icon, title, tagline | AI solver, Help, Full screen)   built by addGameTools in games-ai.js
    .gm-deck (the game's controls | its score chips)
    .gm-main (the board) and .gm-foot (the status line under it) */
-.demo.gm{--gm-pad:20px;--gm-bar:#2A1220;--gm-bar-2:#5E1A33;position:relative;padding:0 var(--gm-pad) 18px;border:1px solid var(--line);border-radius:14px;background:var(--sheet);box-shadow:0 14px 34px -22px rgba(36,20,26,.55)}
+.demo.gm{--gm-pad:20px;--gm-bar:#1A2533;--gm-bar-2:#2F4560;position:relative;padding:0 var(--gm-pad) 18px;border:1px solid var(--line);border-radius:14px;background:var(--sheet);box-shadow:0 14px 34px -22px rgba(23,32,48,.55)}
 .slide .demo.gm{padding:0 var(--gm-pad) 14px}
 .gm-bar{display:flex;align-items:center;gap:16px;margin:0 calc(-1 * var(--gm-pad));padding:11px var(--gm-pad);min-height:64px;border-radius:13px 13px 0 0;
   background:linear-gradient(115deg,var(--gm-bar) 0%,#3D1527 55%,var(--gm-bar-2) 100%);color:#fff}
