@@ -28,7 +28,7 @@
   /* ---------- words (Bengali follows lang.js: <html data-lang="bn">) ---------- */
   var BN = {
     'Menu': 'মেনু', 'Book': 'বই', 'Slides': 'স্লাইড', 'Book view': 'বই আকারে', 'Contents': 'সূচিপত্র',
-    'Settings': 'সেটিংস', 'Pages': 'পৃষ্ঠা', 'Help and feedback': 'সাহায্য ও মতামত', 'Feedback': 'মতামত', 'Slide list': 'স্লাইড তালিকা',
+    'Settings': 'সেটিংস', 'Level': 'স্তর', 'More: level, theme, pages, feedback': 'আরও: স্তর, থিম, পৃষ্ঠা, মতামত', 'Pages': 'পৃষ্ঠা', 'Help and feedback': 'সাহায্য ও মতামত', 'Feedback': 'মতামত', 'Slide list': 'স্লাইড তালিকা',
     'Next chapter': 'পরের অধ্যায়', 'Previous chapter': 'আগের অধ্যায়', 'All chapters': 'সব অধ্যায়',
     'Introduction': 'ভূমিকা', 'Practice and review': 'অনুশীলন ও পুনরালোচনা', 'Slide': 'স্লাইড', 'Home': 'হোম',
     'Read as slides': 'স্লাইড আকারে পড়ুন', 'Read as a book: the whole chapter on one page': 'বই আকারে পড়ুন: পুরো অধ্যায় এক পাতায়',
@@ -94,8 +94,10 @@
     pop.hidden = !on;
     popBtn.setAttribute('aria-expanded', String(on));
   }
+  /* learning levels (_tools/levels/levels.js): Beginner | Intermediate | Expert, first in the menu */
+  function levelSec() { return window.LV && window.LV.control ? section('Level', [window.LV.control()]) : null; }
   function buildMenu(bar, groups) {
-    popBtn = h('button', { type: 'button', class: 'btn sm bk-menu-btn', id: 'bk-menu-btn', 'aria-haspopup': 'true', 'aria-expanded': 'false', 'aria-controls': 'bk-pop', 'data-bk-t': 'More: theme, pages, feedback', 'data-no-i18n': true, html: IC.menu }, lbl('Menu'));
+    popBtn = h('button', { type: 'button', class: 'btn sm bk-menu-btn', id: 'bk-menu-btn', 'aria-haspopup': 'true', 'aria-expanded': 'false', 'aria-controls': 'bk-pop', 'data-bk-t': window.LV ? 'More: level, theme, pages, feedback' : 'More: theme, pages, feedback', 'data-no-i18n': true, html: IC.menu }, lbl('Menu'));
     pop = h('div', { class: 'bk-pop', id: 'bk-pop', role: 'menu', hidden: true }, groups);
     bar.appendChild(popBtn);
     popBtn.classList.add('bk-bar-b'); iconOnly(popBtn);
@@ -175,7 +177,7 @@
       bookLink = h('a', { class: 'btn sm bk-book-link', href: url(first) + '?view=book', 'data-bk-t': 'Read as a book: the whole chapter on one page', 'data-no-i18n': true, html: IC.book }, lbl('Book view'));
     }
     var group = toolGroup(tools, [bookLink, take('btn-lang'), take('btn-help')]);
-    buildMenu(group, [section('Pages', more), section('Settings', [take('btn-theme')]), section('Feedback', [take('btn-feedback')])]);
+    buildMenu(group, [levelSec(), section('Pages', more), section('Settings', [take('btn-theme')]), section('Feedback', [take('btn-feedback')])]);
   }
 
   function deckPage() {
@@ -312,8 +314,10 @@
         (c.g || []).forEach(function (g, gi) {
           var no = num(pre, gi + 1);
           var label = g[1] === 'Introduction' || g[1] === 'Practice and review' ? lbl(g[1]) : h('span', null, g[1]);
-          var subs = (g[2] || []).map(function (x, k) { return { no: num(no, k + 1), text: x[1], href: url(c.f) + '#s=' + x[0] }; });
-          gl.appendChild(topic(no, label, url(c.f) + '#s=' + g[0], subs).li);
+          /* another chapter: its numbers are full-deck numbers, so with learning levels they go as #n= (levels.js maps them) */
+          var HN = window.LV ? '#n=' : '#s=';
+          var subs = (g[2] || []).map(function (x, k) { return { no: num(no, k + 1), text: x[1], href: url(c.f) + HN + x[0] }; });
+          gl.appendChild(topic(no, label, url(c.f) + HN + g[0], subs).li);
         });
       }
       chapterList.appendChild(li);
@@ -365,7 +369,7 @@
     actions.insertBefore(seg, actions.firstChild);
     [bSlides, bBook].forEach(iconOnly);
     var group = toolGroup(actions, [take('btn-lang'), take('btn-fs'), take('btn-help')]);
-    buildMenu(group, [section('Settings', settings), section('Pages', pages), section('Feedback', [take('btn-feedback')])]);
+    buildMenu(group, [levelSec(), section('Settings', settings), section('Pages', pages), section('Feedback', [take('btn-feedback')])]);
 
     /* ---- switching ---- */
     var on = false, spied = 1;

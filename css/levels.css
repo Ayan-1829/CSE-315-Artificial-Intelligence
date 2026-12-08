@@ -1,0 +1,54 @@
+/* Three learning levels (_tools/levels). Plain look: thin lines, 4px corners, accent only for the picked level. */
+.lv-ctl{display:flex;flex-direction:column;gap:2px;margin:2px 6px 6px}
+.lv-ctl .lv-b{display:flex;align-items:center;gap:10px;width:100%;border:1px solid transparent;border-radius:4px;margin:0;padding:6px 8px;background:transparent;
+  color:var(--ink-2);font:500 14px/1.2 var(--bk-ff,var(--f-ui,var(--f-head,Georgia,serif)));text-align:left;cursor:pointer}
+.lv-ctl .lv-b:hover{background:var(--sheet-2);color:var(--ink)}
+.lv-ctl .lv-b[aria-checked="true"]{background:var(--ac-soft,var(--sheet-2));color:var(--ac-ink,var(--ink));border-color:color-mix(in srgb,var(--ac,var(--accent)) 35%,var(--line))}
+.lv-bars{display:inline-flex;align-items:flex-end;gap:2px;height:14px;flex:none}
+.lv-bars i{display:block;width:4px;border-radius:1px;background:var(--line)}
+.lv-bars i:nth-child(1){height:6px}.lv-bars i:nth-child(2){height:10px}.lv-bars i:nth-child(3){height:14px}
+.lv-bars i.on{background:currentColor}
+.lv-txt{display:flex;flex-direction:column;min-width:0}
+.lv-name{font-weight:700}
+.lv-desc{font-size:12px;color:var(--ink-3);margin-top:1px}
+.lv-b[aria-checked="true"] .lv-desc{color:inherit;opacity:.8}
+
+/* level note beside the slide counter */
+.lv-cwrap{display:inline-flex;align-items:center;gap:10px}
+.lv-now{padding:2px 7px;border:1px solid var(--line);border-radius:3px;font:600 12px/1.3 var(--bk-ff,var(--f-ui,var(--f-head,Georgia,serif)));
+  color:var(--ink-3);letter-spacing:.02em;vertical-align:middle;white-space:nowrap}
+@media (max-width:600px){.lv-now{display:none}}
+
+/* slides added for the Expert level: a small tag after the heading (deck pages hide the kicker line) */
+.slide.lv-x h2::after{content:'Expert';display:inline-block;margin-left:.6em;padding:.12em .5em;border:1px solid var(--line);border-radius:3px;
+  font:700 max(12px,.3em)/1.3 var(--bk-ff,var(--f-ui,var(--f-head,Georgia,serif)));letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);vertical-align:.45em}
+html[data-lang="bn"] .slide.lv-x h2::after,:lang(bn) .slide.lv-x h2::after{content:'বিশেষজ্ঞ';text-transform:none;letter-spacing:0}
+
+/* "In depth" notes added inside an existing slide for the Expert level */
+.lv-more{margin:.7em 0 .2em;padding:.55em .8em .6em;border:1px solid var(--line);border-radius:4px;background:var(--sheet-2)}
+.lv-more>.lv-h{margin:0 0 .25em!important;font:700 .72em/1.3 var(--bk-ff,var(--f-ui,var(--f-head,Georgia,serif)))!important;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3)}
+html[data-lang="bn"] .lv-more>.lv-h{text-transform:none;letter-spacing:0}
+.lv-more>:last-child{margin-bottom:0}
+.lv-more p,.lv-more li{line-height:1.42}
+
+/* whole chapters beyond the syllabus (spec DECK = 3): note on the title slide, "Expert" tag on links to them */
+.lv-deckx{margin:1.2em 0 0;max-width:46ch;padding:.7em 1em;border:1px solid var(--line);border-radius:4px;background:var(--sheet-2);font-size:.62em;line-height:1.45;text-align:left}
+.lv-deckx p{margin:.2em 0}
+.lv-deckx-go{display:inline-block;margin-top:.3em;padding:.3em .9em;border:1px solid var(--ac,var(--accent,currentColor));border-radius:4px;font-weight:700;text-decoration:none}
+a[data-lv-deck="3"] b::after,a[data-lv-deck="3"]:not(:has(b))::after{content:'Expert';display:inline-block;margin-left:.5em;padding:.05em .45em;border:1px solid var(--line);border-radius:3px;
+  font:700 11px/1.4 var(--bk-ff,var(--f-ui,var(--f-head,Georgia,serif)));letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);vertical-align:.15em}
+html[data-lang="bn"] a[data-lv-deck="3"] b::after,html[data-lang="bn"] a[data-lv-deck="3"]:not(:has(b))::after{content:'বিশেষজ্ঞ';text-transform:none;letter-spacing:0}
+
+/* ---- tables (_tools/levels/tables.css, appended to levels.css by apply.py) ----
+   1. Same Georgia as the rest of the text (cells used IBM Plex Mono). <code> inside a cell keeps its own font, and the
+      LaTeX page previews (.tx-tab) keep Latin Modern on purpose. Georgia's figures are old-style; tabular-nums keeps
+      columns of digits aligned.
+   2. A column is never narrower than its longest word: no "overflow-wrap:anywhere" splitting words such as
+      "Postcon-dition" across two lines. */
+table:not(.tx-tab) :is(td,th){font-family:var(--f-body,Georgia,'Times New Roman',Times,serif)!important;font-variant-numeric:tabular-nums}
+table :is(td,th){overflow-wrap:normal!important;word-break:normal!important;hyphens:manual!important}
+/* the access-modifier matrix (CSE-201/202): its 84px minimum per cell pushed the last column out of view */
+table.accm td{min-width:0!important}
+table.accm :is(td,th){padding-left:5px!important;padding-right:5px!important}
+/* grid tables (.tt) a little tighter, so wide comparison tables fit a 1280-px window without clipping a column */
+table.tt :is(td,th){padding-left:8px;padding-right:8px}
