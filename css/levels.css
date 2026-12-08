@@ -60,3 +60,52 @@ table.accm td{min-width:0!important}
 table.accm :is(td,th){padding-left:5px!important;padding-right:5px!important}
 /* grid tables (.tt) a little tighter, so wide comparison tables fit a 1280-px window without clipping a column */
 table.tt :is(td,th){padding-left:8px;padding-right:8px}
+
+/* ---- focus marks (user request 2026-12-08): a highlighted line, cell, region or figure part gets a red
+   boundary, and a highlighted line also gets a red arrow, instead of only a background tint.
+   Appended to css/levels.css by apply.py; selectors are prefixed with html so they win over style.css. ---- */
+:root{--fx:#D92D20;--fx-soft:rgba(217,45,32,.07)}
+:root[data-theme="dark"]{--fx:#FF6A5E;--fx-soft:rgba(255,106,94,.10)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--fx:#FF6A5E;--fx-soft:rgba(255,106,94,.10)}}
+
+/* the current line of a code tracer / marked code lines: red box + arrow in the line-number gutter */
+html .cl.cur,html .cl.mk,html .cl.ca-sel{position:relative;outline:2px solid var(--fx);outline-offset:-2px;border-radius:3px;border-left-color:transparent}
+html .cl.cur::before,html .cl.mk::before,html .cl.ca-sel::before{content:"";position:absolute;left:3px;top:50%;margin-top:-6px;border:6px solid transparent;border-left:9px solid var(--fx);border-right:0}
+html pre.code.nonum .cl{padding-left:18px}
+
+/* highlighted steps in lists (pseudo-code, system-call lists, step-through equations) */
+html .os-code li.cur,html .os-calls li.cur,html ol.scn li.cur,html .st-on .eqr.now,html .st-on li.now,html .lu-steps li.next{position:relative;outline:2px solid var(--fx);outline-offset:-1px;border-radius:4px;box-shadow:none;padding-right:22px}
+html .os-code li.cur::before,html .os-calls li.cur::before,html ol.scn li.cur::before,html .st-on .eqr.now::before,html .st-on li.now::before,html .lu-steps li.next::before{content:"";position:absolute;right:6px;top:50%;margin-top:-6px;border:6px solid transparent;border-right:9px solid var(--fx);border-left:0}
+
+/* highlighted table rows: red box round the whole row, arrow in front of the first cell */
+html table.tt tr.act td,html table.dbt tr.act td,html .mem tr.sel td,html .rx tbody tr.on td,html .as-tt tr.on td{box-shadow:inset 0 2px 0 var(--fx),inset 0 -2px 0 var(--fx)}
+html table.tt tr.act td:first-child,html table.dbt tr.act td:first-child,html .mem tr.sel td:first-child,html .rx tbody tr.on td:first-child,html .as-tt tr.on td:first-child{position:relative;box-shadow:inset 0 2px 0 var(--fx),inset 0 -2px 0 var(--fx),inset 2px 0 0 var(--fx)}
+html table.tt tr.act td:last-child,html table.dbt tr.act td:last-child,html .mem tr.sel td:last-child,html .rx tbody tr.on td:last-child,html .as-tt tr.on td:last-child{box-shadow:inset 0 2px 0 var(--fx),inset 0 -2px 0 var(--fx),inset -2px 0 0 var(--fx)}
+html table.tt tr.act td:first-child::before,html table.dbt tr.act td:first-child::before,html .mem tr.sel td:first-child::before,html .rx tbody tr.on td:first-child::before,html .as-tt tr.on td:first-child::before{content:"";position:absolute;left:3px;top:50%;margin-top:-5px;border:5px solid transparent;border-left:7px solid var(--fx);border-right:0}
+
+/* highlighted single cells and boxes */
+html td.hl,html th.hl,html .ruler .rc.hl,html .td-c.hl,html .cell.hl,html .plaGrid td.act,html table.os-pr thead th.cur,html .kcell.cur,html .kg-cell.sel,html .bit.mk,html .os-pg-c.on,html .brow span.hl{outline:2px solid var(--fx);outline-offset:-2px;border-radius:3px}
+html .js-chips .os-chip.hot,html .dk-tok.sel{outline-color:var(--fx)}
+html .ws-ref.now,html .fk-ref.cur,html .os-step.on,html .hn-peg.sel{border-color:var(--fx)}
+html .os-step.on{box-shadow:0 0 0 3px var(--fx-soft)}
+
+/* highlighted words in running text: a thin red box instead of a marker stripe */
+html .hl:not(td):not(th):not(.rc):not(.cell):not(.td-c){box-shadow:0 0 0 1.5px var(--fx);border-radius:3px;padding:0 .14em}
+html .v-els .hl{box-shadow:none;padding:0}
+
+/* figures and diagrams (SVG) */
+html .fg-hl .fg-box,html .fg-cellhl{stroke:var(--fx);stroke-width:2.6}
+html .dg-msg.dg-hl .dg-ln{stroke:var(--fx)}
+html .dg-msg.dg-hl .dg-ah{fill:var(--fx)}
+html .dg-msg.dg-hl .dg-mlbl{fill:var(--fx)}
+html .dg-frag.dg-hl .dg-fragbox,html .atm-x .dg-class.sel .dg-outline{stroke:var(--fx);stroke-width:2.6}
+html .st-on .blk.hl rect{stroke:var(--fx);stroke-width:2.6}
+html .al-cur{stroke:var(--fx)}
+html .ai-graph .gn-cur circle{stroke:var(--fx);stroke-width:3.4}
+html .ai-ls .ls-cur,html .ai-csp .csp-reg.cur,html .ai-csp .csp-node.cur,html .ai-mm .mm-node.cur rect,html .ai-mm .mm-node.cur polygon{stroke:var(--fx);stroke-width:3.2}
+
+/* point lists made from paragraphs that mixed several topics */
+ul.lv-pts,ol.lv-pts{margin-top:.2em}
+ul.lv-pts>li+li,ol.lv-pts>li+li{margin-top:.3em}
+.lv-more ul{margin:.1em 0 0;padding-left:1.2em}
+.lv-more ul>li+li{margin-top:.3em}
