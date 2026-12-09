@@ -109,3 +109,73 @@ ul.lv-pts,ol.lv-pts{margin-top:.2em}
 ul.lv-pts>li+li,ol.lv-pts>li+li{margin-top:.3em}
 .lv-more ul{margin:.1em 0 0;padding-left:1.2em}
 .lv-more ul>li+li{margin-top:.3em}
+
+/* ===== UX pass: every site checked against CSE-308 Topic 9 (WCAG 2.2 AA, Fitts's law, typography) ===== */
+
+/* --- Never colour alone: the red "new" dot has a text twin for screen readers --- */
+.nd-sr{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* --- Readability: justified text keeps its straight edges; hyphenation stops wide word gaps ("rivers") --- */
+p,li,dd,.hook p{-webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:7 3 3}
+:is(code,kbd,pre,samp,a,h1,h2,h3,h4,button,summary,.btn,td,th,label) {-webkit-hyphens:manual;hyphens:manual}
+p :is(code,kbd,samp,a),li :is(code,kbd,samp,a){-webkit-hyphens:manual;hyphens:manual}
+/* never inside tables: words in table cells are not split (user rule, tables.css) */
+:is(table,.tbl) :is(p,li,dd,span,div){-webkit-hyphens:manual;hyphens:manual}
+
+/* --- Line length 45–75 characters on reading pages --- */
+/* 34em is about 72 characters of Georgia (1ch is the width of "0", wider than an average letter) */
+.refsec>p,.refsec>ul>li,.refsec>ol>li,.doc-sec>ul>li,.doc-sec>ol>li,.doc-sec>p,.doc-sec .panel>p,.page-simple main>p.lead,.site-foot>p,.paper-note>p,.wt-quote,.integrity>p{max-width:34em}
+
+/* --- Body text at least 16 px (tables included); captions and labels at least 12 px --- */
+body:not(:has(section.slide)) table:not(:is(.paper,.sheet,.tex-page) table) :is(td,th){font-size:max(16px,1em)}
+.dev-note,.vfacts p,.toolbar-links+.tl-note{font-size:16px}
+.devcard .dev-txt span.dev-tag,.dev-tag{font-size:12px}
+.dev-k{font-size:13px}
+
+/* --- Contrast: text 4.5:1 --- */
+/* line numbers and comments in the light code panels (were 2.3:1 and 4.3:1) */
+pre.code .cn{color:#69717F}
+:is(pre.code,.code) .tk-com{color:#5F6E64}
+:root[data-theme="dark"] pre.code .cn{color:#7A9496}
+:root[data-theme="dark"] :is(pre.code,.code) .tk-com{color:var(--tk-com)}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) pre.code .cn{color:#7A9496}
+  :root:not([data-theme="light"]) :is(pre.code,.code) .tk-com{color:var(--tk-com)}
+}
+/* example tabs: the step number on the selected (accent) tab */
+.doc-series .n{opacity:.85}
+.doc-series a[aria-current=page] .n{opacity:1}
+/* code inside the printed-paper mock-ups stays dark on light in dark mode */
+.paper code,.sheet code{background:#F1F1F1;color:#111}
+/* dark mode: white text on an accent fill needs a slightly deeper fill (was 3.3–4.5:1) */
+:root[data-theme="dark"] :is(.btn.pri:not(#next),.badge.big,.skip,.dev-tag,.doc-series a[aria-current=page]){background-color:color-mix(in srgb,var(--ac) 80%,#000);border-color:color-mix(in srgb,var(--ac) 80%,#000)}
+:root[data-theme="dark"] .bit.on{background:color-mix(in srgb,var(--hi) 68%,#000);border-color:color-mix(in srgb,var(--hi) 68%,#000)}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) :is(.btn.pri:not(#next),.badge.big,.skip,.dev-tag,.doc-series a[aria-current=page]){background-color:color-mix(in srgb,var(--ac) 80%,#000);border-color:color-mix(in srgb,var(--ac) 80%,#000)}
+  :root:not([data-theme="light"]) .bit.on{background:color-mix(in srgb,var(--hi) 68%,#000);border-color:color-mix(in srgb,var(--hi) 68%,#000)}
+}
+
+/* --- Target size: at least 24 x 24 px everywhere (WCAG 2.2); the padding is cancelled by a negative margin,
+       so the hit area grows while the layout stays where it was --- */
+.topnav a,td>a:only-child:not(.btn),.doc-toc li>a,.refsec>p>a:only-child,a.gc-learn{padding-block:4px;margin-block:-4px}
+a.jr-ex{padding-block:4px;margin:-1px 0 -4px}
+.topnav a{display:inline-block}
+/* "Show the answer": an invisible hit area around the line, so nothing moves */
+details.reveal>summary{position:relative}
+details.reveal>summary::before{content:"";position:absolute;inset:-5px 0}
+.chk-list input{flex:none;width:20px;height:20px;margin-top:3px}
+.chk-list label{padding-block:2px;cursor:pointer}
+
+/* --- Touch screens: 44 px targets (Fitts's law; Apple 44 pt / Material 48 dp) --- */
+@media (pointer:coarse){
+  .topnav a{padding-block:12px;margin-block:-12px}
+  details.reveal>summary::before{inset:-14px 0}
+  td>a:only-child:not(.btn),.doc-toc li>a,.refsec>p>a:only-child,a.gc-learn{padding-block:8px;margin-block:-8px}
+  a.jr-ex{padding-block:8px;margin:-5px 0 -8px}
+  .deck-foot .btn,.deck-foot #prev,.deck-foot #next{min-height:44px}
+  .head-tools .btn.sm,.bk-tools .btn.sm,.bk-seg-b,.deck-actions .btn.sm{min-height:44px;min-width:44px}
+  .seg button,.demo .row>.btn,.demo .row>button,.demo .row>input,.row>input[type=search],.row>input[type=text],.slide .row>.btn,.slide .row>button,.slide input[type=text],.slide input[type=number],.slide select,.vtabs button,.tpl-actions .btn,.doc-actions .btn,label.fld input,.bit{min-height:44px}
+  .bit{min-width:44px}
+  .fz-btn{width:44px;height:44px}
+  .chk-list input{width:24px;height:24px;margin-top:1px}
+}

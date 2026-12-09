@@ -190,13 +190,24 @@
     if (ch) try { localStorage.setItem(NK, JSON.stringify(s)); } catch (e) { /* ignore */ }
   }
   function dot(el, on) {
-    var d = el.querySelector(':scope > i.nd-dot');
+    var d = el.querySelector(':scope > i.nd-dot'), s = el.querySelector(':scope > .nd-sr');
+    var al = el.getAttribute('aria-label');
     if (on && !d) {
       d = document.createElement('i');
       d.className = 'nd-dot';
       d.setAttribute('aria-hidden', 'true');
       el.appendChild(d);
-    } else if (!on && d) d.parentNode.removeChild(d);
+      /* the dot is colour only: screen readers hear "(new)" instead */
+      s = document.createElement('span');
+      s.className = 'nd-sr';
+      s.textContent = ' (new)';
+      el.appendChild(s);
+      if (al && !/ \(new\)$/.test(al)) el.setAttribute('aria-label', al + ' (new)');
+    } else if (!on && d) {
+      d.parentNode.removeChild(d);
+      if (s) s.parentNode.removeChild(s);
+      if (al) el.setAttribute('aria-label', al.replace(/ \(new\)$/, ''));
+    }
     el.classList.toggle('nd-on', !!on);
   }
   function paintNew() {
