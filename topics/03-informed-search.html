@@ -66,7 +66,7 @@
 <p class="kicker">Before we start</p><h2>Why this matters</h2><div class="hook"><p class="q">Ask a lost driver for directions and they search every street outward from where they stand. Ask a pigeon and it simply flies toward home — sometimes straight into a mountain. A good navigator does both: counts the distance already driven and estimates what is left.</p><p>A <b>heuristic</b> estimates the cost to the goal. Greedy search follows the estimate alone; <b>A*</b> adds the cost so far, and with a heuristic that never overestimates it still finds the cheapest route — much faster than searching blindly.</p><p>This topic covers heuristics, greedy search, A* and the conditions (admissible, consistent) that make A* optimal.</p></div>
 </div></section>
 <section data-lv="1" class="slide " data-title="Outline" aria-label="Outline" tabindex="-1"><div class="slide-inner">
-<p class="kicker">Topic 3 · Lectures 6–8</p><h2>Outline</h2><p class="muted">Select a topic to jump to the slide that explains it.</p><ol class="outline-list"><li><a href="#n=4">Recap</a></li><li><a href="#n=9">Heuristics</a></li><li><a href="#n=10">Greedy search</a></li><li><a href="#n=13">A* search</a></li><li><a href="#n=20">Admissibility</a></li><li><a href="#n=29">Creating heuristics</a></li><li><a href="#n=37">Graph search</a></li><li><a href="#n=44">Summary</a></li><li><a href="#n=45">Compare them all</a></li></ol>
+<p class="kicker">Topic 3 · Lectures 6–8</p><h2>Outline</h2><p class="muted">Select a topic to jump to the slide that explains it.</p><ol class="outline-list"><li><a href="#n=4">Recap</a></li><li><a href="#n=9">Heuristics</a></li><li><a href="#n=10">Greedy search</a></li><li><a href="#n=13">A* search</a></li><li><a href="#n=18">Admissibility</a></li><li><a href="#n=27">Creating heuristics</a></li><li><a href="#n=35">Graph search</a></li><li><a href="#n=41">Summary</a></li><li><a href="#n=42">Compare them all</a></li></ol>
 </div></section>
 <section data-lv="2" class="slide " data-title="Recap: search" aria-label="Recap: search" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Recap</p><h2>Recap: search</h2><div class="vs"><div><h4>Search problem</h4><ul><li>States (configurations of the world)</li><li>Actions and costs</li><li>Successor function (world dynamics)</li><li>Start state and goal test</li></ul></div><div><h4>Search tree and algorithm</h4><ul><li>Nodes represent plans for reaching states; plans have costs (sum of action costs)</li><li>The algorithm systematically builds a search tree and chooses an ordering of the fringe (unexplored nodes)</li><li><b>Optimal</b>: finds least-cost plans</li></ul></div></div>
@@ -106,16 +106,14 @@
 </div></section>
 <section data-lv="1" class="slide " data-title="When should A* terminate?" aria-label="When should A* terminate?" tabindex="-1"><div class="slide-inner">
 <p class="kicker">A* search</p><h2>When should A* terminate?</h2><ul><li>Should we stop when we <b>enqueue</b> a goal?</li><li><b>No</b>: only stop when we <b>dequeue</b> a goal.</li><li>In the graph on the right, G is first added through B with cost 5, but A’s path to G costs 4 and is found later.</li></ul>
+<div data-demo="search" data-graph="stop" data-algo="astar" data-algos="astar"></div>
 </div></section>
-<section data-lv="1" class="slide " data-title="When should A* terminate? (cont.)" aria-label="When should A* terminate? (cont.)" tabindex="-1"><div class="slide-inner">
-<p class="kicker">A* search</p><h2>When should A* terminate? (cont.)</h2><div data-demo="search" data-graph="stop" data-algo="astar" data-algos="astar"></div>
-</div></section>
+
 <section data-lv="1" class="slide " data-title="Is A* optimal?" aria-label="Is A* optimal?" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Admissibility</p><h2>Is A* optimal?</h2><ul><li>In this graph h(A) = 6, but the true cost from A to G is only 3.</li><li>A* takes the direct edge S → G (cost 5) before it ever considers A (f = 1 + 6 = 7).</li><li>What went wrong? <b>Actual bad goal cost &lt; estimated good goal cost</b>.</li><li>We need estimates to be <b>less than</b> actual costs!</li></ul>
+<div data-demo="search" data-graph="inadmissible" data-algo="astar" data-algos="astar"></div>
 </div></section>
-<section data-lv="1" class="slide " data-title="Is A* optimal? (cont.)" aria-label="Is A* optimal? (cont.)" tabindex="-1"><div class="slide-inner">
-<p class="kicker">Admissibility</p><h2>Is A* optimal? (cont.)</h2><div data-demo="search" data-graph="inadmissible" data-algo="astar" data-algos="astar"></div>
-</div></section>
+
 <section data-lv="1" class="slide " data-title="Idea: admissibility" aria-label="Idea: admissibility" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Admissibility</p><h2>Idea: admissibility</h2><ul data-lv="2"><li><b>Inadmissible (pessimistic)</b> heuristics break optimality by trapping good plans on the fringe.</li><li><b>Admissible (optimistic)</b> heuristics slow down bad plans but never outweigh true costs.</li></ul><div class="formula">A heuristic h is <b>admissible</b> (optimistic) if 0 ≤ h(n) ≤ h*(n), where h*(n) is the true cost to a nearest goal.</div><ul><li>Examples: straight-line distance (a road is never shorter than a straight line); Manhattan distance for 4-way moves.</li><li>Coming up with admissible heuristics is most of what is involved in using A* in practice.</li></ul>
 </div></section>
@@ -170,12 +168,11 @@
 <section data-lv="2" class="slide " data-title="Graph search" aria-label="Graph search" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Graph search</p><h2>Graph search</h2><ul><li>Idea: never expand a state twice.</li><li>How to implement<ul><li>tree search + set of expanded states (“closed set”)</li><li>expand the search tree node by node, but…</li><li>before expanding a node, check that its state has never been expanded before</li><li>if not new, skip it; if new, add it to the closed set</li></ul></li><li>Important: store the closed set as a <b>set</b>, not a list.</li><li>Can graph search wreck completeness? No. How about optimality? Yes — with a bad heuristic, see next.</li></ul>
 </div></section>
-<section data-lv="2" class="slide " data-title="A* graph search gone wrong?" aria-label="A* graph search gone wrong?" tabindex="-1"><div class="slide-inner">
+<section data-lv="2" class="slide " data-title="A* graph search gone wrong?" aria-label="A* graph search gone wrong?" tabindex="-1"><div class="slide-inner fit">
 <p class="kicker">Graph search</p><h2>A* graph search gone wrong?</h2><ul><li>h(A) = 4 is admissible (the true cost from A is 4), but it is not <b>consistent</b>: h(A) − h(C) = 3 &gt; cost(A, C) = 1.</li><li>Graph search reaches C first through B (g = 3), closes it, and later skips the cheaper path S → A → C (g = 2).</li><li>Result: cost 6 instead of 5. Switch between graph and tree search to see the difference.</li></ul>
+<div data-demo="search" data-graph="inconsistent" data-algo="astar" data-algos="astar" data-modes="1"></div>
 </div></section>
-<section data-lv="2" class="slide " data-title="A* graph search gone wrong? (cont.)" aria-label="A* graph search gone wrong? (cont.)" tabindex="-1"><div class="slide-inner fit">
-<p class="kicker">Graph search</p><h2>A* graph search gone wrong? (cont.)</h2><div data-demo="search" data-graph="inconsistent" data-algo="astar" data-algos="astar" data-modes="1"></div>
-</div></section>
+
 <section class="slide lv-x" data-lv="3" data-title="Informed search beyond A*" aria-label="Informed search beyond A*" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Graph search</p><h2>Informed search beyond A*</h2><ul><li><b>D* Lite</b> and <b>LPA*</b>: incremental A* that repairs the previous plan when the map changes, instead of planning from scratch — used on the Mars rovers.</li><li><b>Multi-agent path finding</b> (warehouse robots): conflict-based search runs A* per robot and adds constraints where paths collide.</li><li><b>Planning with heuristics</b>: automated planners (the PDDL language) compute h automatically from the problem description, for example by ignoring delete effects of actions (h<sub>FF</sub>).</li><li><b>Monte Carlo tree search</b> estimates node values by random playouts instead of a heuristic function — see chapter 6.</li></ul>
 </div></section>
@@ -200,12 +197,11 @@
             add STATE[node] to closed
             for child in EXPAND(node) do PUSH(fringe, child, g(child) + h(child))</pre>
 </div></section>
-<section data-lv="1" class="slide " data-title="Compare every search algorithm" aria-label="Compare every search algorithm" tabindex="-1"><div class="slide-inner">
+<section data-lv="1" class="slide " data-title="Compare every search algorithm" aria-label="Compare every search algorithm" tabindex="-1"><div class="slide-inner fit">
 <p class="kicker">Compare</p><h2>Compare every search algorithm</h2><p>Now that you know them all: run BFS, DFS, iterative deepening, uniform cost, greedy and A* on the same map, from any start city, as graph or tree search. Which expand the fewest nodes, and which find the cheapest route?</p>
+<div data-demo="search" data-graph="romania" data-algo="astar" data-algos="bfs,dfs,ids,ucs,greedy,astar" data-modes="1" data-pickstart="1"></div>
 </div></section>
-<section data-lv="1" class="slide " data-title="Compare every search algorithm (cont.)" aria-label="Compare every search algorithm (cont.)" tabindex="-1"><div class="slide-inner fit">
-<p class="kicker">Compare</p><h2>Compare every search algorithm (cont.)</h2><div data-demo="search" data-graph="romania" data-algo="astar" data-algos="bfs,dfs,ids,ucs,greedy,astar" data-modes="1" data-pickstart="1"></div>
-</div></section>
+
 <section data-lv="2" class="slide " data-title="Compare every search algorithm on a grid" aria-label="Compare every search algorithm on a grid" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Compare</p><h2>Compare every search algorithm on a grid</h2><div data-demo="grid-search" data-algo="astar" data-preset="maze" data-algos="dfs,bfs,ucs,greedy,astar" data-maps="1"></div>
 </div></section>

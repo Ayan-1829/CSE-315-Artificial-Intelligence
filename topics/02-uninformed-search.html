@@ -66,7 +66,7 @@
 <p class="kicker">Before we start</p><h2>Why this matters</h2><div class="hook"><p class="q">A tourist in Arad asks two locals for the way to Bucharest. The first gives the route with the fewest turns; the second, a taxi driver, gives the shortest in kilometres — and they are different routes. Both are right: they answered different questions.</p><p>A <b>search problem</b> says exactly what counts as a solution and what it costs. The <b>strategy</b> — which plan to try next — decides which answer you get and how much work it takes.</p><p>This topic formulates search problems and compares DFS, BFS, iterative deepening and uniform-cost search.</p></div>
 </div></section>
 <section data-lv="1" class="slide " data-title="Outline" aria-label="Outline" tabindex="-1"><div class="slide-inner">
-<p class="kicker">Topic 2 · Lectures 4–5</p><h2>Outline</h2><p class="muted">Select a topic to jump to the slide that explains it.</p><ol class="outline-list"><li><a href="#n=4">Agents that plan</a></li><li><a href="#n=6">Search problems</a></li><li><a href="#n=17">Graphs and search trees</a></li><li><a href="#n=21">Tree search</a></li><li><a href="#n=22">Depth-first search</a></li><li><a href="#n=27">Breadth-first search</a></li><li><a href="#n=31">Iterative deepening</a></li><li><a href="#n=36">Uniform cost search</a></li><li><a href="#n=45">Search and models</a></li></ol>
+<p class="kicker">Topic 2 · Lectures 4–5</p><h2>Outline</h2><p class="muted">Select a topic to jump to the slide that explains it.</p><ol class="outline-list"><li><a href="#n=4">Agents that plan</a></li><li><a href="#n=6">Search problems</a></li><li><a href="#n=17">Graphs and search trees</a></li><li><a href="#n=21">Tree search</a></li><li><a href="#n=22">Depth-first search</a></li><li><a href="#n=26">Breadth-first search</a></li><li><a href="#n=29">Iterative deepening</a></li><li><a href="#n=34">Uniform cost search</a></li><li><a href="#n=42">Search and models</a></li></ol>
 </div></section>
 <section data-lv="1" class="slide " data-title="Reflex agents" aria-label="Reflex agents" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Agents that plan</p><h2>Reflex agents</h2><ul><li>Reflex agents<ul><li>choose an action based on the current percept (and maybe memory)</li><li>may have memory or a model of the world’s current state</li><li>do <b>not</b> consider the future consequences of their actions</li><li>consider how the world <b>IS</b></li></ul></li><li data-lv="2">Can a reflex agent be rational? Yes — if the rules happen to be right for the situation (the “reflex optimal” demo). But a reflex Pac-Man that always heads for the nearest dot can dither forever when two dots are equally near (the “reflex odd” demo).</li></ul>
@@ -130,10 +130,9 @@
 </div></section>
 <section data-lv="1" class="slide " data-title="Depth-first search (DFS)" aria-label="Depth-first search (DFS)" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Depth-first search</p><h2>Depth-first search (DFS)</h2><ul><li>Strategy: expand a <b>deepest</b> node first</li><li>Implementation: the fringe is a <b>LIFO stack</b></li></ul>
+<div data-demo="search" data-graph="cs188" data-algo="dfs" data-algos="dfs"></div>
 </div></section>
-<section data-lv="1" class="slide " data-title="Depth-first search (DFS) (cont.)" aria-label="Depth-first search (DFS) (cont.)" tabindex="-1"><div class="slide-inner">
-<p class="kicker">Depth-first search</p><h2>Depth-first search (DFS) (cont.)</h2><div data-demo="search" data-graph="cs188" data-algo="dfs" data-algos="dfs"></div>
-</div></section>
+
 <section data-lv="2" class="slide " data-title="Search algorithm properties" aria-label="Search algorithm properties" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Depth-first search</p><h2>Search algorithm properties</h2><ul><li><b>Complete</b>: guaranteed to find a solution if one exists?</li><li><b>Optimal</b>: guaranteed to find the least-cost path?</li><li><b>Time complexity</b>?</li><li><b>Space complexity</b>?</li><li>Cartoon of a search tree<ul><li>b is the branching factor</li><li>m is the maximum depth</li><li>solutions at various depths</li></ul></li><li>Number of nodes in the entire tree: 1 + b + b<sup>2</sup> + … + b<sup>m</sup> = O(b<sup>m</sup>)</li></ul>
 <div class="lv-more" data-lv="3"><p class="lv-h">In depth</p><p><b>b</b>, <b>d</b> (depth of the shallowest goal) and <b>m</b> (maximum depth) describe the tree, not the graph. On an explicit graph — a road map held in memory — complexity is usually stated as O(|V| + |E|) instead, because graph search visits each state at most once.</p></div></div></section>
@@ -145,10 +144,9 @@
 <div class="lv-more" data-lv="3"><p class="lv-h">In depth</p><p><b>Backtracking search</b> is a DFS variant that generates one successor at a time and undoes the action when it backs up, so it needs only O(m) memory — one state and m actions. This is what lets SAT solvers and the CSP solvers of chapter 4 search spaces with millions of variables.</p></div></div></section>
 <section data-lv="1" class="slide " data-title="Breadth-first search (BFS)" aria-label="Breadth-first search (BFS)" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Breadth-first search</p><h2>Breadth-first search (BFS)</h2><ul><li>Strategy: expand a <b>shallowest</b> node first</li><li>Implementation: the fringe is a <b>FIFO queue</b></li></ul>
+<div data-demo="search" data-graph="cs188" data-algo="bfs" data-algos="bfs"></div>
 </div></section>
-<section data-lv="1" class="slide " data-title="Breadth-first search (BFS) (cont.)" aria-label="Breadth-first search (BFS) (cont.)" tabindex="-1"><div class="slide-inner">
-<p class="kicker">Breadth-first search</p><h2>Breadth-first search (BFS) (cont.)</h2><div data-demo="search" data-graph="cs188" data-algo="bfs" data-algos="bfs"></div>
-</div></section>
+
 <section data-lv="2" class="slide " data-title="BFS properties" aria-label="BFS properties" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Breadth-first search</p><h2>BFS properties</h2><ul><li>What nodes does BFS expand? All nodes above the shallowest solution. If its depth is s, search takes time <b>O(b<sup>s</sup>)</b>.</li><li>How much space does the fringe take? Roughly the last tier: <b>O(b<sup>s</sup>)</b>.</li><li>Is it complete? s must be finite if a solution exists, so <b>yes</b>.</li><li>Is it optimal? Only if all step costs are 1 (more on costs later).</li></ul><div data-lv="2" class="callout warn">At depth 10 with b = 10, BFS needs about 10<sup>10</sup> nodes — hours of time and 10 terabytes of memory. Memory is the bigger problem.</div>
 <div class="lv-more" data-lv="3"><p class="lv-h">In depth</p><ul><li>Applying the goal test when a node is <b>generated</b> (early goal test) is safe for BFS and saves a whole layer: time O(b<sup>d</sup>) instead of O(b<sup>d+1</sup>).</li><li>It is <b>not</b> safe for uniform cost search: a node generated first may not be the cheapest, so UCS must test when a node is <b>expanded</b>.</li></ul></div></div></section>
@@ -172,10 +170,9 @@
 </div></section>
 <section data-lv="1" class="slide " data-title="Uniform cost search (UCS)" aria-label="Uniform cost search (UCS)" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Uniform cost search</p><h2>Uniform cost search (UCS)</h2><ul><li>Strategy: expand a <b>cheapest</b> node first</li><li>Fringe is a <b>priority queue</b> (priority: cumulative cost g(n))</li><li>The goal test is applied when a node is <b>taken off</b> the fringe, not when it is added — a cheaper path may still turn up.</li></ul>
+<div data-demo="search" data-graph="cs188" data-algo="ucs" data-algos="ucs"></div>
 </div></section>
-<section data-lv="1" class="slide " data-title="Uniform cost search (UCS) (cont.)" aria-label="Uniform cost search (UCS) (cont.)" tabindex="-1"><div class="slide-inner">
-<p class="kicker">Uniform cost search</p><h2>Uniform cost search (UCS) (cont.)</h2><div data-demo="search" data-graph="cs188" data-algo="ucs" data-algos="ucs"></div>
-</div></section>
+
 <section data-lv="2" class="slide " data-title="UCS properties" aria-label="UCS properties" tabindex="-1"><div class="slide-inner">
 <p class="kicker">Uniform cost search</p><h2>UCS properties</h2><ul><li>What nodes does UCS expand? All nodes with cost less than the cheapest solution.</li><li data-lv="2">If that solution costs C* and arcs cost at least ε, the “effective depth” is roughly C*/ε.</li><li>Takes time <b>O(b<sup>C*/ε</sup>)</b> (exponential in effective depth); the fringe holds roughly the last tier: <b>O(b<sup>C*/ε</sup>)</b>.</li><li>Is it complete? Assuming the best solution has a finite cost and the minimum arc cost is positive, <b>yes</b>.</li><li>Is it optimal? <b>Yes</b> (proof next topic, via A*).</li></ul>
 <div class="lv-more" data-lv="3"><p class="lv-h">In depth</p><ul><li>UCS is <b>Dijkstra’s algorithm</b> run from the start and stopped at the goal, on a graph generated on demand instead of given in full.</li><li>Proof of optimality in one line: UCS expands nodes in order of g(n), and since costs are positive, g never decreases along a path, so the first goal expanded is the cheapest.</li></ul></div></div></section>

@@ -176,6 +176,10 @@ details.reveal>summary::before{content:"";position:absolute;inset:-5px 0}
   .chk-list input{width:24px;height:24px;margin-top:1px}
 }
 
+/* merged trace slides (CSE-201: the intro line now sits above the tracer on the same slide, see _levels/_merge.txt):
+   on short screens the code panel gives back the intro line's height, so the slide scrolls no more than before */
+@media (max-height:900px){body.deck-page .slide-inner>p.muted+[data-trace] .trace-code{max-height:min(calc(36vh - 44px),385px)}}
+
 /* ===================== annotation toolbar: one compact grid of equal cells (shared, 2026-12-10) ===================== */
 .anno-bar.anno-compact{--ac:30px;padding:6px;gap:0;width:max-content;max-width:96vw;position:relative}
 .anno-wrap.open .anno-bar.anno-compact{display:block}
