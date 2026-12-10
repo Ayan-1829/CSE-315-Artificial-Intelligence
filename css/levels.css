@@ -122,10 +122,6 @@ p :is(code,kbd,samp,a),li :is(code,kbd,samp,a){-webkit-hyphens:manual;hyphens:ma
 /* never inside tables: words in table cells are not split (user rule, tables.css) */
 :is(table,.tbl) :is(p,li,dd,span,div){-webkit-hyphens:manual;hyphens:manual}
 
-/* --- Line length 45–75 characters on reading pages --- */
-/* 34em is about 72 characters of Georgia (1ch is the width of "0", wider than an average letter) */
-.refsec>p,.refsec>ul>li,.refsec>ol>li,.doc-sec>ul>li,.doc-sec>ol>li,.doc-sec>p,.doc-sec .panel>p,.page-simple main>p.lead,.site-foot>p,.paper-note>p,.wt-quote,.integrity>p{max-width:34em}
-
 /* --- Body text at least 16 px (tables included); captions and labels at least 12 px --- */
 body:not(:has(section.slide)) table:not(:is(.paper,.sheet,.tex-page) table) :is(td,th){font-size:max(16px,1em)}
 .dev-note,.vfacts p,.toolbar-links+.tl-note{font-size:16px}
@@ -179,3 +175,59 @@ details.reveal>summary::before{content:"";position:absolute;inset:-5px 0}
   .fz-btn{width:44px;height:44px}
   .chk-list input{width:24px;height:24px;margin-top:1px}
 }
+
+/* ===================== annotation toolbar: one compact grid of equal cells (shared, 2026-12-10) ===================== */
+.anno-bar.anno-compact{--ac:30px;padding:6px;gap:0;width:max-content;max-width:96vw;position:relative}
+.anno-wrap.open .anno-bar.anno-compact{display:block}
+.anno-grid{display:grid;grid-template-columns:calc(var(--ac) * 1.45) repeat(9,var(--ac));grid-auto-rows:var(--ac);gap:4px}
+.anno-grid>*{margin:0;min-width:0}
+.anno-compact .anno-tool,.anno-compact .anno-page-btn{width:100%;height:100%;padding:0;display:grid;place-items:center;border-width:1px;flex:none;gap:0}
+.anno-compact .anno-tool .btn-ic,.anno-compact .anno-page-btn .btn-ic{width:16px;height:16px}
+/* Page: one tall cell over both rows, icon above the word */
+.anno-grid>.anno-page-btn{grid-row:span 2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.anno-compact .anno-page-btn .btn-ic{width:20px;height:20px}
+.anno-page-btn span{font:700 11px var(--f-ui,var(--f-accessible,system-ui));line-height:1}
+.anno-compact .anno-clear{color:var(--bad)}
+.anno-compact .anno-clear:hover{border-color:var(--bad)}
+.anno-compact .anno-tool:not(.on):not(:disabled):hover{border-color:var(--accent)}
+/* colour cells: a round swatch centred in its cell */
+.anno-grid>.anno-swatch,.anno-grid>.anno-any{width:20px;height:20px;place-self:center}
+.anno-any{border-radius:50%;padding:0;cursor:pointer;border:2px solid var(--sheet);outline:1.5px solid var(--line);
+  background:radial-gradient(circle,var(--cc,transparent) 0 42%,transparent 44%),conic-gradient(#ef4444,#f59e0b,#eab308,#22c55e,#06b6d4,#3b82f6,#8b5cf6,#ec4899,#ef4444)}
+.anno-any.on,.anno-any[aria-expanded=true]{outline:2px solid var(--ink)}
+/* fade time: a small number + "s" filling one cell */
+.anno-compact .anno-fade{display:flex;align-items:center;justify-content:center;gap:0;width:100%;height:100%;border:1px solid var(--ink-3);border-radius:inherit;background:var(--sheet);font:600 11px var(--f-mono);color:var(--ink-2);cursor:text;border-radius:4px}
+.anno-compact .anno-fade-input{width:3ch;padding:0;border:0;background:transparent;text-align:right;font:600 11px var(--f-mono);color:var(--ink);min-height:0}
+.anno-compact .anno-fade-input:focus{outline:none}
+.anno-compact .anno-fade:focus-within{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:1px}
+/* the "any colour" picker opens above the toolbar */
+.anno-picker{display:none;position:absolute;right:0;bottom:calc(100% + 6px);width:216px;padding:8px;background:var(--sheet-2);border:1.5px solid var(--line);border-radius:6px;box-shadow:0 6px 22px rgba(0,0,0,.22);font:600 12px var(--f-ui,var(--f-head));color:var(--ink-2)}
+.anno-picker.open{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.anno-picker>*{min-width:0}
+.anno-more{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;justify-items:center}
+.anno-more .anno-swatch{width:20px;height:20px}
+.anno-sl{display:grid;grid-template-columns:38px minmax(0,1fr);align-items:center;gap:6px;font:600 12px var(--f-ui,var(--f-accessible,system-ui));color:var(--ink-2)}
+.anno-sl input{width:100%;margin:0;accent-color:var(--accent)}
+.anno-hue{-webkit-appearance:none;appearance:none;height:10px;border-radius:5px;background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}
+.anno-lit{-webkit-appearance:none;appearance:none;height:10px;border-radius:5px;background:linear-gradient(90deg,#000,#888,#fff)}
+.anno-hue::-webkit-slider-thumb,.anno-lit::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #333}
+.anno-hue::-moz-range-thumb,.anno-lit::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid #333}
+.anno-hexrow{display:flex;align-items:center;gap:6px}
+.anno-preview{width:26px;height:22px;border-radius:4px;border:1px solid var(--line);flex:none}
+.anno-hex{flex:1;min-width:0;width:100%;padding:3px 6px;font:600 12px var(--f-mono);border:1px solid var(--ink-3);border-radius:4px;background:var(--sheet);color:var(--ink)}
+/* touch screens: slightly bigger cells; narrow phones keep all 10 columns on screen */
+@media (pointer:coarse){.anno-bar.anno-compact{--ac:36px}}
+@media (pointer:coarse) and (max-width:440px){.anno-bar.anno-compact{--ac:31px}}
+
+/* ----- in-page confirm (Clear): stays inside full screen, unlike window.confirm() ----- */
+.anno-cf{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:rgba(10,15,25,.45)}
+.anno-cf-box{min-width:min(320px,90vw);max-width:90vw;padding:18px 20px 16px;background:var(--sheet);color:var(--ink);border:1.5px solid var(--line);border-radius:6px;box-shadow:0 18px 50px rgba(0,0,0,.35);font:600 17px var(--f-head)}
+.anno-cf-box p{margin:0 0 16px;text-align:left}
+.anno-cf-actions{display:flex;justify-content:flex-end;gap:10px}
+.anno-cf-btn{min-width:88px;min-height:36px;padding:6px 14px;border-radius:4px;border:1px solid var(--ink-3);background:var(--sheet);color:var(--ink);font:700 15px var(--f-head);cursor:pointer}
+.anno-cf-btn:hover{border-color:var(--accent)}
+.anno-cf-ok{background:var(--bad);border-color:var(--bad);color:var(--sheet)}
+.anno-cf-ok:hover{filter:brightness(1.1);border-color:var(--bad)}
+.anno-cf-btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (pointer:coarse){.anno-cf-btn{min-height:44px}}
+@supports (field-sizing:content){.anno-compact .anno-fade-input{width:auto;min-width:1ch;field-sizing:content;text-align:center}}

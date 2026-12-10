@@ -1,25 +1,30 @@
 /* ===================== annotate.js : slide markup layer ===================== */
 /* Lets a teacher draw over the current slide during class: freehand pencil, a
-   fading "highlighter" stroke, simple shapes (rectangle/circle/arrow), and an
+   fading "highlighter" stroke, simple shapes (line/arrow/rectangle/circle), and an
    eraser. Nothing here touches slide content, the demos, or the quiz/checkers —
    it is a transparent SVG layer stacked on top of the slide, saved separately per
    slide in localStorage so markup survives a reload but never becomes part of the
    lesson itself.
 
-   The tall "Page" button at the left of the toolbar opens a blank scratch page in a
+   The toolbar is one compact grid of equal cells (2 rows x 10). The "Page" button (first cell) opens a blank scratch page in a
    pop-up window, for quick working and sketches away from the slide. The page scrolls
    in both directions and grows as you draw near its edges; every other button (the
    tools, colours, undo/redo, Clear and the fade time) works on it exactly as on a slide.
    Each topic has its own page, saved like the slide notes. Esc or ✕ closes it.
 
-   Shared by the course sites (CSE-201, CSE-203, CSE-308): the same file works in each.
-   Only runs on slide-deck pages (a `.deck` element and the site's topic object:
-   window.OS_TOPIC, OOP_TOPIC, DLD_TOPIC or DP_TOPIC). Depends on core.js (h, sv, clear, lsGet, lsSet). */
+   Colours: six presets plus "any colour", an in-page picker (more swatches, hue and lightness
+   sliders, a hex field). Clear asks with an in-page dialog, not window.confirm(), so a
+   full-screen presentation stays full screen.
+
+   One shared copy (_tools/levels/annotate.js) is installed on every course site by the
+   levels build. Only runs on slide-deck pages (a `.deck` element and the site's topic object:
+   window.AI_TOPIC, OS_TOPIC, DLD_TOPIC, OOP_TOPIC or DP_TOPIC; window.ANNO_PREFIX overrides the
+   storage prefix). Depends on core.js (h, sv, clear, lsGet, lsSet). */
 (function () {
   const deck = document.querySelector('.deck');
   const TOPIC = window.AI_TOPIC || window.OS_TOPIC || window.DLD_TOPIC || window.OOP_TOPIC || window.DP_TOPIC;
   if (!deck || !TOPIC) return;
-  const PREFIX = window.AI_TOPIC ? 'ai' : window.OS_TOPIC ? 'os' : window.DLD_TOPIC ? 'dld' : window.OOP_TOPIC ? 'oop' : 'dp';
+  const PREFIX = window.ANNO_PREFIX || (window.AI_TOPIC ? 'ai' : window.OS_TOPIC ? 'os' : window.DLD_TOPIC ? 'dld' : window.OOP_TOPIC ? 'oop' : 'dp');
   const topicId = TOPIC.id || 0;
   const STORE_KEY = PREFIX + '-anno-' + topicId;
   const PAGE = 'page';            // the scratch page's key in the store (slides use their number)
@@ -42,8 +47,10 @@
   function persist() { try { lsSet(STORE_KEY, JSON.stringify(store)); } catch (e) {} }
 
   /* ----- tool state ----- */
-  const COLORS = ['#F5A524', '#3B6BB0', '#E0538A', '#39C08C', '#FF6B57', '#FFFFFF'];
-  let tool = 'off';       // 'off' | 'select' | 'pencil' | 'highlight' | 'eraser' | 'rect' | 'circle' | 'arrow'
+  const COLORS = ['#F5A524', '#3B6BB0', '#39C08C', '#FF6B57', '#FFFFFF']; // 5 presets; any other colour comes from the picker
+  const SHAPES = ['line', 'arrow', 'rect', 'circle'];   // two-point shapes
+  const isShape = (k) => SHAPES.indexOf(k) >= 0;
+  let tool = 'off';       // 'off' | 'select' | 'pencil' | 'highlight' | 'eraser' | 'line' | 'arrow' | 'rect' | 'circle'
                           // 'off' and 'select' both leave the drawing layer non-interactive, so the slide
                           // (or the page) underneath keeps scrolling/touch/clicks working - 'select' just
                           // also keeps the toolbar open, for switching straight into a drawing tool.
@@ -153,6 +160,7 @@
     rect: 'M4 5h16v14H4z',
     circle: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z',
     arrow: 'M4 20L20 4 M20 4h-6 M20 4v6',
+    line: 'M5 19L19 5',
     select: 'M4 3l6.5 16 2-6.5 6.5-2z',
     trash: 'M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13',
     undo: 'M9 14l-5-5 5-5 M4 9h11a5 5 0 1 1 0 10h-3',
@@ -162,7 +170,7 @@
   const icon = (d) => `<svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"></path></svg>`;
 
   const toggleBtn = h('button', { type: 'button', class: 'anno-toggle', 'aria-pressed': 'false', title: 'Annotate this slide', html: icon(ICONS.pencil) });
-  const bar = h('div', { class: 'anno-bar anno-has-page' });
+  const bar = h('div', { class: 'anno-bar anno-compact' });
 
   function toolBtn(name, d, label) {
     return h('button', { type: 'button', class: 'anno-tool', 'data-tool': name, title: label, 'aria-label': label, html: icon(d) });
@@ -171,44 +179,94 @@
     toolBtn('select', ICONS.select, 'Select (leaves the slide itself scrollable/touchable)'),
     toolBtn('pencil', ICONS.pencil, 'Pencil'),
     toolBtn('highlight', ICONS.highlight, 'Highlighter (fades)'),
+    toolBtn('line', ICONS.line, 'Line'),
+    toolBtn('arrow', ICONS.arrow, 'Arrow'),
     toolBtn('rect', ICONS.rect, 'Rectangle'),
     toolBtn('circle', ICONS.circle, 'Circle'),
-    toolBtn('arrow', ICONS.arrow, 'Arrow'),
     toolBtn('eraser', ICONS.eraser, 'Eraser')
   ];
-  // Clear sits on this first line too, alongside the tools.
-  const clearBtn = h('button', { type: 'button', class: 'anno-tool anno-clear', title: 'Clear this slide’s notes', html: icon(ICONS.trash) }, h('span', null, 'Clear'));
-  const toolRow = h('div', { class: 'anno-row anno-justify' }, toolButtons.concat([clearBtn]));
+  const clearBtn = h('button', { type: 'button', class: 'anno-tool anno-clear', title: 'Clear this slide’s notes', 'aria-label': 'Clear this slide’s notes', html: icon(ICONS.trash) });
 
-  // Colour swatches sit in their own inner wrap so rebuilding them (on every colour pick)
-  // never clears the fade control that shares this second line.
-  const swatchWrap = h('div', { class: 'anno-swatches' });
-  function buildColorRow() {
-    clear(swatchWrap);
-    COLORS.forEach((c) => {
-      const sw = h('button', { type: 'button', class: 'anno-swatch' + (c.toLowerCase() === drawColor.toLowerCase() ? ' on' : ''), style: { '--sw': c }, 'aria-label': 'Colour ' + c, onclick: () => { drawColor = c; buildColorRow(); } });
-      swatchWrap.append(sw);
-    });
-    const custom = h('input', { type: 'color', class: 'anno-swatch-custom', value: drawColor, title: 'Custom colour', oninput: (e) => { drawColor = e.target.value; } });
-    swatchWrap.append(custom);
+  /* ----- colours: six presets + "any colour" (an in-page picker; the native colour dialog can drop full screen) ----- */
+  const MORE = ['#000000', '#5E6E85', '#B42318', '#D92D20', '#F97316', '#EAB308', '#84CC16', '#16A34A', '#0D9488', '#0EA5E9', '#2563EB', '#7C3AED', '#C026D3', '#DB2777', '#92400E', '#FFFFFF'];
+  const swatchBtns = COLORS.map((c) => h('button', { type: 'button', class: 'anno-swatch', style: { '--sw': c }, 'data-c': c, title: 'Colour ' + c, 'aria-label': 'Colour ' + c, onclick: () => setColor(c) }));
+  const anyBtn = h('button', { type: 'button', class: 'anno-any', title: 'Any colour', 'aria-label': 'Any colour', 'aria-expanded': 'false', onclick: (e) => { e.stopPropagation(); togglePicker(); } });
+  const hueIn = h('input', { type: 'range', min: '0', max: '360', step: '1', value: '210', 'aria-label': 'Hue', class: 'anno-hue', oninput: () => fromSliders() });
+  const litIn = h('input', { type: 'range', min: '15', max: '85', step: '1', value: '50', 'aria-label': 'Lightness', class: 'anno-lit', oninput: () => fromSliders() });
+  const hexIn = h('input', { type: 'text', maxlength: '7', spellcheck: 'false', 'aria-label': 'Colour code', class: 'anno-hex', value: drawColor, onchange: (e) => { const v = e.target.value.trim(); if (/^#?[0-9a-f]{6}$/i.test(v)) setColor(v[0] === '#' ? v : '#' + v); else e.target.value = drawColor; } });
+  const preview = h('span', { class: 'anno-preview' });
+  const picker = h('div', { class: 'anno-picker', role: 'dialog', 'aria-label': 'Any colour' },
+    h('div', { class: 'anno-more' }, MORE.map((c) => h('button', { type: 'button', class: 'anno-swatch', style: { '--sw': c }, 'data-c': c, title: c, 'aria-label': 'Colour ' + c, onclick: () => setColor(c) }))),
+    h('label', { class: 'anno-sl' }, h('span', null, 'Hue'), hueIn),
+    h('label', { class: 'anno-sl' }, h('span', null, 'Light'), litIn),
+    h('div', { class: 'anno-hexrow' }, preview, hexIn));
+  function hsl2hex(hh, ss, ll) {
+    ss /= 100; ll /= 100;
+    const k = (n) => (n + hh / 30) % 12, a = ss * Math.min(ll, 1 - ll);
+    const f = (n) => Math.round(255 * (ll - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1))))).toString(16).padStart(2, '0');
+    return '#' + f(0) + f(8) + f(4);
   }
-  buildColorRow();
+  function fromSliders() { setColor(hsl2hex(+hueIn.value, 85, +litIn.value), true); }
+  function setColor(c, keepSliders) {
+    drawColor = c;
+    const preset = COLORS.some((x) => x.toLowerCase() === c.toLowerCase());
+    swatchBtns.forEach((b) => b.classList.toggle('on', b.getAttribute('data-c').toLowerCase() === c.toLowerCase()));
+    picker.querySelectorAll('.anno-swatch').forEach((b) => b.classList.toggle('on', b.getAttribute('data-c').toLowerCase() === c.toLowerCase()));
+    anyBtn.classList.toggle('on', !preset);
+    anyBtn.style.setProperty('--cc', preset ? 'transparent' : c);
+    preview.style.background = c; hexIn.value = c.toUpperCase();
+    if (!keepSliders) { /* leave the sliders where they are */ }
+  }
+  function togglePicker(force) {
+    const open = force === undefined ? !picker.classList.contains('open') : force;
+    picker.classList.toggle('open', open);
+    anyBtn.setAttribute('aria-expanded', String(open));
+  }
+  document.addEventListener('pointerdown', (e) => { if (picker.classList.contains('open') && !picker.contains(e.target) && e.target !== anyBtn) togglePicker(false); }, true);
 
   const fadeInput = h('input', { type: 'number', min: '0.5', max: '30', step: '0.5', value: String(fadeSeconds), class: 'anno-fade-input', 'aria-label': 'Highlighter fade time in seconds', onchange: (e) => { fadeSeconds = Math.max(0.5, Math.min(30, +e.target.value || 4)); try { lsSet(PREFIX + '-anno-fade', String(fadeSeconds)); } catch (er) {} e.target.value = String(fadeSeconds); } });
-  const fadeLabel = h('label', { class: 'anno-fade' }, 'Fade ', fadeInput, 's');
+  const fadeLabel = h('label', { class: 'anno-fade', title: 'Highlighter fade time (seconds)' }, fadeInput, h('span', null, 's'));
 
-  // Undo/redo sit just to the left of the fade control.
   const undoBtn = h('button', { type: 'button', class: 'anno-tool anno-hist', title: 'Undo (⌘Z)', 'aria-label': 'Undo', html: icon(ICONS.undo), onclick: undo });
   const redoBtn = h('button', { type: 'button', class: 'anno-tool anno-hist', title: 'Redo (⌘⇧Z / ⌘Y)', 'aria-label': 'Redo', html: icon(ICONS.redo), onclick: redo });
-  const histWrap = h('div', { class: 'anno-hist-wrap' }, undoBtn, redoBtn);
 
-  const colorRow = h('div', { class: 'anno-row anno-justify anno-nowrap anno-colors' }, swatchWrap, histWrap, fadeLabel);
-
-  // The Page button is two rows tall, at the left of both rows.
-  const pageBtn = h('button', { type: 'button', class: 'anno-page-btn', 'aria-pressed': 'false', title: 'Open a blank page for quick drawing', 'aria-label': 'Page: open a blank page for quick drawing', html: icon(ICONS.page) + '<span>Page</span>' });
-  bar.append(pageBtn, h('div', { class: 'anno-rows' }, toolRow, colorRow));
+  const pageBtn = h('button', { type: 'button', class: 'anno-tool anno-page-btn', 'aria-pressed': 'false', title: 'Page: open a blank page for quick drawing', 'aria-label': 'Page: open a blank page for quick drawing', html: icon(ICONS.page) + '<span>Page</span>' });
+  // one grid of equal cells: [Page, 8 tools, Clear] over [6 colours, any colour, undo, redo, fade]
+  const grid = h('div', { class: 'anno-grid' }, [pageBtn].concat(toolButtons, [clearBtn], swatchBtns, [anyBtn, undoBtn, redoBtn, fadeLabel]));
+  bar.append(grid, picker);
+  setColor(drawColor);
   const wrap = h('div', { class: 'anno-wrap' }, toggleBtn, bar);
   document.body.appendChild(wrap);
+
+  /* ----- in-page confirm dialog (window.confirm() would drop the browser out of full screen) ----- */
+  function askConfirm(message, okLabel) {
+    return new Promise((resolve) => {
+      const cancel = h('button', { type: 'button', class: 'anno-cf-btn' }, 'Cancel');
+      const ok = h('button', { type: 'button', class: 'anno-cf-btn anno-cf-ok' }, okLabel);
+      const box = h('div', { class: 'anno-cf-box', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': message },
+        h('p', null, message), h('div', { class: 'anno-cf-actions' }, cancel, ok));
+      const veil = h('div', { class: 'anno-cf' }, box);
+      const back = document.activeElement;
+      function done(v) {
+        window.removeEventListener('keydown', onKey, true);
+        veil.remove();
+        if (back && back.focus) back.focus();
+        resolve(v);
+      }
+      function onKey(e) {
+        e.stopPropagation();          // keep slide keys (arrows, space, F) away from the deck while asking
+        if (e.key === 'Escape') { e.preventDefault(); done(false); }
+        else if (e.key === 'Enter') { e.preventDefault(); done(document.activeElement !== cancel); }
+        else if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === ok ? cancel : ok).focus(); }
+      }
+      cancel.addEventListener('click', () => done(false));
+      ok.addEventListener('click', () => done(true));
+      veil.addEventListener('pointerdown', (e) => { if (e.target === veil) done(false); });
+      window.addEventListener('keydown', onKey, true);
+      (document.fullscreenElement && document.fullscreenElement !== document.documentElement ? document.fullscreenElement : document.body).appendChild(veil);
+      ok.focus();
+    });
+  }
 
   function paintTool() {
     toolButtons.forEach((b) => b.classList.toggle('on', b.getAttribute('data-tool') === tool));
@@ -219,6 +277,7 @@
     pageSvg.style.cursor = tool === 'eraser' ? 'cell' : passThrough ? '' : 'crosshair';
     document.body.classList.toggle('anno-drawing', !passThrough);
     clearBtn.title = onPage ? 'Clear the page' : 'Clear this slide’s notes';
+    clearBtn.setAttribute('aria-label', clearBtn.title);
   }
   function setTool(name) {
     if (name === 'off' && onPage) closePage();
@@ -252,11 +311,14 @@
   clearBtn.addEventListener('click', () => {
     // Scoped to whatever is on screen right now - the page, or the current slide.
     if (!currentList().length) return;
-    if (!window.confirm(onPage ? 'Clear everything on the page?' : 'Clear all notes on this slide?')) return;
-    snapshot();
-    store[key()] = [];
-    persist();
-    render();
+    const k = key();
+    askConfirm(onPage ? 'Clear everything on the page?' : 'Clear all notes on this slide?', 'Clear').then((yes) => {
+      if (!yes || k !== key()) return;
+      snapshot();
+      store[k] = [];
+      persist();
+      render();
+    });
   });
   // While the page is open, the slide keys (arrows, space, F, M, Home, End) must not move the deck behind it.
   window.addEventListener('keydown', (e) => {
@@ -266,6 +328,7 @@
     if (['ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', ' ', 'Home', 'End', 'f', 'F', 'm', 'M'].indexOf(e.key) >= 0) e.stopPropagation();
   }, true);
   document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && picker.classList.contains('open')) { togglePicker(false); return; }
     if (e.key === 'Escape' && onPage) { closePage(); return; }
     if (e.key === 'Escape' && tool !== 'off') { setTool('off'); return; }
     if (tool === 'off') return; // only steal undo/redo while the annotation toolbar is actually open
@@ -286,7 +349,7 @@
   }
   function shapeDist(a, x, y, C) {
     const [p1, p2] = a.points, x1 = C.px(p1.x), y1 = C.py(p1.y), x2 = C.px(p2.x), y2 = C.py(p2.y);
-    if (a.kind === 'arrow') return distSeg(x, y, x1, y1, x2, y2);
+    if (a.kind === 'arrow' || a.kind === 'line') return distSeg(x, y, x1, y1, x2, y2);
     if (a.kind === 'circle') { const r = Math.hypot(x2 - x1, y2 - y1); return Math.abs(Math.hypot(x - x1, y - y1) - r); }
     const rx1 = Math.min(x1, x2), rx2 = Math.max(x1, x2), ry1 = Math.min(y1, y2), ry2 = Math.max(y1, y2);
     return Math.min(distSeg(x, y, rx1, ry1, rx2, ry1), distSeg(x, y, rx2, ry1, rx2, ry2), distSeg(x, y, rx2, ry2, rx1, ry2), distSeg(x, y, rx1, ry2, rx1, ry1));
@@ -296,7 +359,7 @@
     const list = currentList();
     const before = list.length;
     store[key()] = list.filter((a) => {
-      if (a.kind === 'rect' || a.kind === 'circle' || a.kind === 'arrow') return !(shapeDist(a, x, y, C) < 12);
+      if (isShape(a.kind)) return !(shapeDist(a, x, y, C) < 12);
       return !a.points.some((p) => Math.hypot(C.px(p.x) - x, C.py(p.y) - y) < 12);
     });
     if (store[key()].length !== before) { render(); persist(); }
@@ -309,7 +372,7 @@
     if (tool === 'eraser') { snapshot(); erasing = true; eraseNear(e.clientX, e.clientY); return; }
     const f = coords().toPoint(e.clientX, e.clientY);
     snapshot();
-    active = { id: nextId++, v: 2, kind: (tool === 'rect' || tool === 'circle' || tool === 'arrow') ? tool : undefined, temp: tool === 'highlight', points: [f, f], color: drawColor, createdAt: Date.now() };
+    active = { id: nextId++, v: 2, kind: isShape(tool) ? tool : undefined, temp: tool === 'highlight', points: [f, f], color: drawColor, createdAt: Date.now() };
   }
   function onMove(e) {
     if (tool === 'eraser' && erasing) { eraseNear(e.clientX, e.clientY); return; }
@@ -338,10 +401,11 @@
   function draw(svg, list, C) {
     clear(svg);
     list.forEach((a) => {
-      if (a.kind === 'rect' || a.kind === 'circle' || a.kind === 'arrow') {
+      if (isShape(a.kind)) {
         const [p1, p2] = a.points, x1 = C.px(p1.x), y1 = C.py(p1.y), x2 = C.px(p2.x), y2 = C.py(p2.y);
         if (a.kind === 'rect') svg.append(sv('rect', { x: Math.min(x1, x2), y: Math.min(y1, y2), width: Math.abs(x2 - x1), height: Math.abs(y2 - y1), class: 'anno-shape', stroke: a.color }));
         else if (a.kind === 'circle') svg.append(sv('circle', { cx: x1, cy: y1, r: Math.hypot(x2 - x1, y2 - y1), class: 'anno-shape', stroke: a.color }));
+        else if (a.kind === 'line') svg.append(sv('line', { x1, y1, x2, y2, class: 'anno-shape', stroke: a.color }));
         else {
           const ang = Math.atan2(y2 - y1, x2 - x1), hl = 12, hs = 0.45;
           svg.append(sv('line', { x1, y1, x2, y2, class: 'anno-shape', stroke: a.color }));
